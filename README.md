@@ -1,6 +1,6 @@
 # Daymark
 
-A Material You inspired, local first task manager prototype. TickTick is a feature reference; Daymark uses its own name and UI.
+A Material You inspired, local first task manager prototype with editorial headings and a frosted dark appearance. TickTick is a feature reference; Daymark uses its own name and UI.
 
 ## Run locally
 
@@ -17,7 +17,7 @@ Then open <http://127.0.0.1:4173>. The service worker enables offline shell cach
 - My Day, Inbox, Upcoming, and user-created spaces
 - Task dates, times, priorities, tags, estimates, notes, checklist, recurrence, and reminder preferences
 - Month calendar, habits with weekly check-ins, focus timer, Eisenhower matrix, and basic progress view
-- Blue, plum, green, and dark themes
+- Light or dark appearance, with blue, plum, green, and amber accents chosen independently
 - Backup import/export and calendar export
 - Responsive installable PWA shell and widget preview
 

@@ -2,9 +2,10 @@
   "name": "Daymark — Tasks & Focus",
   "short_name": "Daymark",
   "description": "A calmer place to plan your day, habits, and focus.",
-  "start_url": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f6f7fb",
-  "theme_color": "#f6f7fb",
-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "background_color": "#f5f6fa",
+  "theme_color": "#f5f6fa",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }

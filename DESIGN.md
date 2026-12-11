@@ -5,6 +5,9 @@ colors:
   primary: "#465bb8"
   primary-strong: "#30459f"
   primary-soft: "#e8ebfb"
+  plum: "#8653a8"
+  green: "#39745f"
+  amber: "#975923"
   background: "#f5f6fa"
   surface: "#ffffff"
   surface-tonal: "#f0f1f7"
@@ -13,10 +16,10 @@ colors:
   border: "#e7e8ef"
 typography:
   display:
-    fontFamily: "Manrope, system-ui, sans-serif"
-    fontSize: "29px"
-    fontWeight: 800
-    letterSpacing: "-1.15px"
+    fontFamily: "Newsreader, Georgia, serif"
+    fontSize: "31px"
+    fontWeight: 600
+    letterSpacing: "-.55px"
   body:
     fontFamily: "DM Sans, system-ui, sans-serif"
     fontSize: "12px"
@@ -46,22 +49,24 @@ components:
 
 ## Overview
 
-Material You is the confirmed visual reference: tonal surfaces, rounded geometry, personal accent colors, and a clean, calm workspace. This is an operating interface, so visual softness supports scanning and quick task actions. Desktop keeps navigation visible beside the task workspace; narrow screens move navigation to a bottom bar and reveal the side menu on demand.
+Material You is the confirmed visual reference: tonal surfaces, rounded geometry, personal accent colors, and a clean, calm workspace. Editorial serif headings add a distinct voice; dark appearance uses smoked translucent surfaces and soft blur. This is an operating interface, so visual character supports scanning and quick task actions. Desktop keeps navigation visible beside the task workspace; narrow screens move navigation to a bottom bar and reveal the side menu on demand.
 
 **Key Characteristics:**
 
-- Blue is the default accent, with plum, green, and dark theme variants.
+- Blue is the default accent; plum, green, and amber are alternatives.
+- Light or dark appearance is independent from accent color.
 - Task rows use compact metadata and quiet separators.
-- Rounded controls, modest borders, and soft elevation establish hierarchy.
+- Rounded controls, modest borders, tonal layering, and limited frosted surfaces establish hierarchy.
 
 ## Colors
 
-The default palette uses a medium blue accent against cool, lightly tinted neutrals. Theme variants override the accent and dark surfaces.
+The default palette uses a medium blue accent against cool, lightly tinted neutrals. Accent and appearance are separate settings; the dark option deepens surfaces while keeping the selected accent.
 
 ### Primary
 - **Daymark blue** (#465bb8): Primary actions, current navigation, active progress, and selected controls.
 - **Deep blue** (#30459f): High contrast hover and active emphasis.
 - **Blue tonal surface** (#e8ebfb): Selected navigation and active modes.
+- **Plum** (#8653a8), **green** (#39745f), and **amber** (#975923): Alternate accent choices, with deeper variants for stronger contrast.
 
 ### Neutral
 - **Cool background** (#f5f6fa): Main application canvas.
@@ -73,13 +78,13 @@ The default palette uses a medium blue accent against cool, lightly tinted neutr
 
 ## Typography
 
-**Display Font:** Manrope (system sans-serif fallback)
+**Display Font:** Newsreader (Georgia, serif fallback)
 **Body Font:** DM Sans (system sans-serif fallback)
 
-**Character:** Manrope supplies compact, confident headings. DM Sans carries task content and small interface labels with a neutral reading rhythm.
+**Character:** Newsreader gives page headings a quiet editorial character. DM Sans carries task content and small interface labels with a neutral reading rhythm.
 
 ### Hierarchy
-- **Display** (800, 29px, tight tracking): Main page heading.
+- **Display** (600, 31px, slightly tight tracking): Main page heading.
 - **Title** (700, 12–16px): Panel titles and dialog headings.
 - **Body** (400–600, 11–12px): Task names, details, and explanatory copy.
 - **Label** (600–700, 9–11px): Metadata, controls, and section labels.
@@ -90,7 +95,7 @@ Desktop uses a fixed 248px navigation column and a flexible content region with 
 
 ## Elevation & Depth
 
-Hierarchy is mainly tonal: white panels sit on cool gray, with a fine border. A soft offset shadow is reserved for dialogs, the phone widget preview, and the mobile navigation drawer.
+Hierarchy is mainly tonal: light panels sit on cool gray and dark panels use deep translucent surfaces with a fine border. A soft offset shadow is reserved for dialogs, the phone widget preview, and the mobile navigation drawer. Dark top bars, dialogs, and mobile navigation use blur only over translucent surfaces.
 
 ## Shapes
 

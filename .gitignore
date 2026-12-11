@@ -7,3 +7,7 @@ dist/
 .DS_Store
 .impeccable/review/
 .impeccable/mocks/
+.preview-*
+.preview-profile/
+.preview-mobile-profile/
+.feedback-*.ps1

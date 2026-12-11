@@ -1,0 +1,17 @@
+{
+  "name": "Daymark",
+  "tokens": {
+    "color.primary": "#465bb8",
+    "color.primary-strong": "#30459f",
+    "color.primary-soft": "#e8ebfb",
+    "color.background": "#f5f6fa",
+    "color.surface": "#ffffff",
+    "color.surface-tonal": "#f0f1f7",
+    "color.text": "#202334",
+    "color.muted": "#70758b",
+    "color.border": "#e7e8ef",
+    "radius.sm": "11px",
+    "radius.md": "13px",
+    "radius.lg": "20px"
+  }
+}

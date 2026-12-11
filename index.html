@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f7fb" />
+    <meta name="description" content="Daymark — a calmer place to plan your day, habits, and focus." />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <title>Daymark — make room for what matters</title>
+  </head>
+  <body>
+    <!--
+      THESIS: Material You surfaces make a dense task manager feel personal and easy to scan.
+      OWN-WORLD: Soft blue, tonal surfaces, generous radii, rounded controls, expressive but readable sans type.
+      STORY: See the day, choose a next task, and move between tasks, habits, focus, and reflection.
+      FIRST VIEWPORT: Navigation on the left; today's task list in the center; a compact day summary on the right.
+      FORM: Daymark, a responsive PWA task workspace shaped around personal planning and quick capture.
+      FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
+    -->
+    <div id="app"></div>
+    <dialog id="task-dialog" class="task-dialog"></dialog>
+    <dialog id="detail-dialog" class="detail-dialog"></dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

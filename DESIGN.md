@@ -91,7 +91,7 @@ The default palette uses a medium blue accent against cool, lightly tinted neutr
 
 ## Layout
 
-Desktop uses a fixed 248px navigation column and a flexible content region with a 1230px maximum reading width. The day view pairs the task list with a compact summary column. At 820px, navigation becomes a slide-out menu and a five-item bottom bar appears; at 560px, summary content stacks and the calendar becomes a dot-first compact month grid.
+Desktop uses a fixed 248px navigation column and a flexible content region with a 1390px maximum working width. The day view pairs the task list with a compact summary column. At 820px, navigation becomes a slide-out menu and a five-item bottom bar appears; at 560px, summary content stacks and the calendar becomes a dot-first compact month grid. The Eisenhower matrix stays a two-by-two layout on phones, so the four decisions can be scanned together, with each quadrant tall enough to read and tap comfortably.
 
 ## Elevation & Depth
 

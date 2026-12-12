@@ -9,5 +9,105 @@ body[data-appearance="dark"] .sidebar{background:rgba(19,21,29,.97);border-color
 
 .new-main{width:100%;justify-content:center;margin-bottom:15px}.new-main .keycap{margin-left:auto;color:#e3e6ff;border-color:#7d8acb}.profile-more{margin-left:auto}.habit-title{font:700 13px Manrope;margin-top:4px}.habit-week{padding-top:12px;padding-bottom:8px}.habit-day span{font-size:9px;color:#74798e}.calendar-overflow{font-size:8px;color:#868b9d}.phone-date{font:700 16px Manrope;margin:22px 3px 12px}.widget-empty{font-size:9px;color:#9296a8}.widget-timer{font:700 22px Manrope}.widget-timer span{font:500 9px 'DM Sans';color:#898da0}.detail-title-row{display:flex;gap:10px;align-items:flex-start}.detail-title{font:600 18px Newsreader,Georgia,serif;line-height:1.35}.detail-facts{padding-left:0;padding-right:0;margin-top:12px}.checklist-title{margin-top:15px}.stats-panel{padding:18px}.stats-total{font:800 32px Manrope;letter-spacing:-1.2px}.stats-total span{font:500 11px 'DM Sans';color:var(--muted);letter-spacing:0}
 
-.appearance-options{display:flex;gap:8px}.soft-button.selected{background:var(--accent-soft);border-color:transparent;color:var(--accent-strong)}.mobile-fab{display:none}
+
 @media(max-width:560px){.task-title{font-size:14px}.task-meta{font-size:11px}.mobile-nav button{font-size:10px}.top-add{display:none}.primary-button:not(.top-add){width:auto;padding:0 14px;font-size:12px}.new-main{width:100%;justify-content:center}.mobile-fab{position:fixed;right:15px;bottom:calc(77px + env(safe-area-inset-bottom));z-index:7;display:flex;align-items:center;justify-content:center;gap:7px;min-width:54px;height:54px;padding:0 17px;border:0;border-radius:18px;background:var(--accent);color:#fff;box-shadow:0 8px 22px rgba(28,32,68,.25);font-size:12px;font-weight:700}.mobile-fab svg{flex:none}body[data-appearance="dark"] .mobile-fab{color:#171927}}
+/* Appearance, accent, matrix, and compact mobile refinements. */
+
+
+body[data-accent="plum"]{--accent:#8653a8;--accent-strong:#68408b;--accent-soft:#f0e8fa}
+body[data-accent="green"]{--accent:#39745f;--accent-strong:#245942;--accent-soft:#e2f1eb}
+body[data-accent="amber"]{--accent:#975923;--accent-strong:#74421a;--accent-soft:#fbefe4}
+
+body[data-appearance="dark"]{--bg:#0d0f14;--surface:rgba(24,27,36,.94);--surface-2:rgba(32,35,46,.94);--surface-3:#303545;--text:#f2f0f7;--muted:#a7a8b7;--line:rgba(255,255,255,.085);--shadow:0 20px 52px rgba(0,0,0,.36)}
+body[data-appearance="dark"] .sidebar{background:rgba(19,21,29,.97);border-color:var(--line)}
+body[data-appearance="dark"] .topbar,body[data-appearance="dark"] .mobile-nav,body[data-appearance="dark"] dialog{background:rgba(24,27,36,.82);backdrop-filter:blur(18px)}
+body[data-appearance="dark"] .task-title,body[data-appearance="dark"] .timer{color:var(--text)}
+body[data-appearance="dark"] .task-meta,body[data-appearance="dark"] .section-label{color:#aaadbd}
+body[data-appearance="dark"] .task-meta .tag{background:rgba(255,255,255,.08);color:#d7d8e7}
+body[data-appearance="dark"] .task-row{border-color:var(--line)}
+body[data-appearance="dark"] .focus-callout{background:rgba(70,82,139,.22)}
+body[data-appearance="dark"] .focus-callout p{color:#c0c3d1}
+body[data-appearance="dark"] .calendar-day.muted{background:rgba(19,21,29,.6)}
+body[data-appearance="dark"] .calendar-event{background:rgba(110,128,225,.2);color:#d5dcff}
+body[data-appearance="dark"] .calendar-event.high{background:rgba(190,83,104,.2);color:#ffd1d8}
+body[data-appearance="dark"] .phone-frame{background:#20232d;border-color:var(--line)}
+body[data-appearance="dark"] .phone-screen{background:#161922}
+body[data-appearance="dark"] .widget-card{background:#20232d;border-color:var(--line)}
+body[data-appearance="dark"] .widget-task{color:#e0dfeb}
+body[data-appearance="dark"] .soft-button{color:#e2e0eb}
+body[data-appearance="dark"] .matrix-quadrant .quadrant-head{border-color:var(--line);color:#f4f0f7}
+body[data-appearance="dark"] .matrix-quadrant:nth-child(1) .quadrant-head{background:rgba(194,82,101,.16)}
+body[data-appearance="dark"] .matrix-quadrant:nth-child(2) .quadrant-head{background:rgba(185,139,67,.16)}
+body[data-appearance="dark"] .matrix-quadrant:nth-child(3) .quadrant-head{background:rgba(74,142,118,.16)}
+body[data-appearance="dark"] .matrix-quadrant:nth-child(4) .quadrant-head{background:rgba(117,126,160,.16)}
+body[data-appearance="dark"] .matrix-quadrant .quadrant-icon{background:rgba(255,255,255,.08);color:#e5e4ef}
+body[data-appearance="dark"] .primary-button{color:#fff}
+body[data-appearance="dark"][data-accent="amber"] .primary-button{color:#171927}
+
+/* A matrix should read as one decision surface, including on a phone. */
+.matrix-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.matrix-quadrant{min-height:278px;border-radius:22px}
+.quadrant-head{min-height:62px;padding:14px 16px;background:transparent;border-bottom:1px solid var(--line)}
+.quadrant-head.urgent{color:#a84452}
+.quadrant-head.plan{color:#805900}
+.quadrant-head.delegate{color:#365bc2}
+.quadrant-head:not(.urgent):not(.plan):not(.delegate){color:#16745f}
+.quadrant-head.urgent,.quadrant-head.plan,.quadrant-head.delegate,.quadrant-head:not(.urgent):not(.plan):not(.delegate){background:transparent}
+.quadrant-index{flex:0 0 28px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font:600 15px Newsreader,Georgia,serif}
+.quadrant-head.urgent .quadrant-index{background:#eb6878}
+.quadrant-head.plan .quadrant-index{background:#e5ac20}
+.quadrant-head.delegate .quadrant-index{background:#5076e2}
+.quadrant-head:not(.urgent):not(.plan):not(.delegate) .quadrant-index{background:#2ab394}
+.quadrant-title{margin:0;color:currentColor;font:500 15px 'DM Sans',sans-serif;letter-spacing:-.15px}
+.matrix-task{min-height:48px;padding:9px 14px;font-size:13px}
+.matrix-task .task-check{flex:none}
+.matrix-task-title{min-width:0;flex:1;line-height:1.35;overflow-wrap:anywhere}
+.matrix-task-date{color:var(--muted);font-size:11px;white-space:nowrap}
+.matrix-empty{min-height:200px;display:grid;place-items:center;color:var(--muted);font-size:14px}
+.matrix-heading .page-subtitle{max-width:42ch}
+
+@media(min-width:1280px){
+  .main-area{padding-right:clamp(42px,4.5vw,84px);padding-left:clamp(42px,4.5vw,84px)}
+  .content-wrap{max-width:1390px}
+  .day-layout{grid-template-columns:minmax(0,1fr) 310px;gap:28px}
+  .task-row{min-height:66px}
+  .matrix-grid{gap:20px}
+  .matrix-quadrant{min-height:300px}
+}
+
+@media(max-width:820px){
+  .matrix-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .matrix-quadrant{min-height:250px}
+  .quadrant-head{padding:13px}
+  .quadrant-title{font-size:14px}
+}
+
+@media(max-width:560px){
+  .page-heading.matrix-heading{align-items:flex-start;padding:23px 0 14px}
+  .matrix-heading .page-title{font-size:25px;letter-spacing:-.4px}
+  .matrix-heading .page-subtitle{max-width:29ch;font-size:11px}
+  .matrix-add{display:none}
+  .matrix-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .matrix-quadrant{min-height:290px;border-radius:20px}
+  .quadrant-head{min-height:66px;align-items:flex-start;gap:7px;padding:13px 10px}
+  .quadrant-index{flex-basis:24px;width:24px;height:24px;font-size:14px}
+  .quadrant-title{font-size:clamp(10px,3.25vw,12px);line-height:1.35;padding-top:2px}
+  .matrix-task{gap:6px;min-height:44px;padding:8px 9px;font-size:11px}
+  .matrix-task .task-check{width:17px;height:17px;border-radius:6px}
+  .matrix-task-date{display:none}
+  .matrix-empty{min-height:210px;font-size:13px}
+  body[data-page="matrix"] .mobile-fab{min-width:56px;width:56px;padding:0}
+  body[data-page="matrix"] .mobile-fab span{display:none}
+  .habit-row{grid-template-columns:minmax(104px,1.1fr) repeat(7,minmax(27px,1fr));gap:2px;padding:12px 9px}
+  .habit-name{font-size:12px;line-height:1.35}
+  .habit-desc{font-size:10px;line-height:1.35}
+  .habit-check{width:28px;height:28px}
+  .habit-day{font-size:9px}
+  .habit-day span{font-size:10px}
+  .streak{font-size:9px}
+}
+
+body[data-appearance="dark"] .matrix-quadrant .quadrant-head.urgent{color:#f08b98;background:transparent}
+body[data-appearance="dark"] .matrix-quadrant .quadrant-head.plan{color:#e5bb60;background:transparent}
+body[data-appearance="dark"] .matrix-quadrant .quadrant-head.delegate{color:#8da7ff;background:transparent}
+body[data-appearance="dark"] .matrix-quadrant .quadrant-head:not(.urgent):not(.plan):not(.delegate){color:#65d0b7;background:transparent}

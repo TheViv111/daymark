@@ -4,7 +4,7 @@ A Material You inspired, local first task manager prototype with editorial headi
 
 ## Run locally
 
-The app has no build step or package dependencies. From this folder run:
+The browser app has no build step or package dependencies. From this folder run:
 
 ```powershell
 python -m http.server 4173
@@ -21,4 +21,13 @@ Then open <http://127.0.0.1:4173>. The service worker enables offline shell cach
 - Backup import/export and calendar export
 - Responsive installable PWA shell and widget preview
 
-The current prototype does not include accounts or cloud sync. Supabase sync and the Android native widget provider are the next platform steps; the AI task assistant is intentionally deferred.
+## Android app and home screen widgets
+
+The `android/` project wraps the same web UI in a local WebView and mirrors workspace changes through a native bridge. It registers two Android home screen widgets:
+
+- **Tasks:** choose Today, Inbox, or a Space; tap a task to complete it; use **Add task** to open Daymark's task form.
+- **Focus:** see the countdown and start or pause the focus timer.
+
+The GitHub Actions workflow builds a debug APK on pushes to `main`. Download `daymark-debug-apk` from that run's **Artifacts** section. To build locally, install JDK 17, Android SDK Platform 35, and Gradle 8.9, then run `gradle -p android app:assembleDebug` from the repository root. The APK is at `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+The app remains local first; Supabase sync can be added after the project credentials are available. The AI task assistant is deferred.

@@ -20,9 +20,8 @@ class MainActivity : Activity() {
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.rgb(245, 246, 250)
-        window.navigationBarColor = Color.rgb(245, 246, 250)
-        window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        val appearance = runCatching { org.json.JSONObject(Workspace.read(this) ?: "{}").optString("appearance", "light") }.getOrDefault("light")
+        applyAppearance(appearance)
         web = WebView(this)
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
@@ -65,6 +64,13 @@ class MainActivity : Activity() {
             web.evaluateJavascript("window.openDaymarkTask && window.openDaymarkTask(${org.json.JSONObject.quote(id)})", null)
         }
     }
+    fun applyAppearance(appearance: String) {
+        val dark = appearance == "dark"
+        val barColor = if (dark) Color.rgb(13, 15, 20) else Color.rgb(245, 246, 250)
+        window.statusBarColor = barColor
+        window.navigationBarColor = barColor
+        window.decorView.systemUiVisibility = if (dark) 0 else android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+    }
     override fun onResume() { super.onResume(); if (::web.isInitialized) syncIntoPage() }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); if (::web.isInitialized) syncIntoPage() }
     override fun onBackPressed() { if (::web.isInitialized && web.canGoBack()) web.goBack() else super.onBackPressed() }
@@ -82,4 +88,7 @@ class MainActivity : Activity() {
 class DaymarkBridge(private val context: Context) {
     @JavascriptInterface fun saveWorkspace(json: String) { Workspace.write(context, json) }
     @JavascriptInterface fun loadWorkspace(): String = Workspace.read(context) ?: ""
+    @JavascriptInterface fun setAppearance(value: String) {
+        if (context is MainActivity) context.runOnUiThread { context.applyAppearance(value) }
+    }
 }

@@ -33,8 +33,10 @@ class ReminderReceiver : BroadcastReceiver() {
         val title = if (intent.action == ACTION_FOCUS) "Focus session complete" else intent.getStringExtra("title") ?: "Daymark task"
         val message = if (intent.action == ACTION_FOCUS) "Your focus block is finished. Take a short break." else "This task is ready when you are."
         val open = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        intent.getStringExtra("task_id")?.let { open.putExtra("daymark_task_id", it) }
-        val pending = PendingIntent.getActivity(context, title.hashCode(), open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val taskId = intent.getStringExtra("task_id")
+        taskId?.let { open.putExtra("daymark_task_id", it) }
+        val notificationId = taskId?.hashCode() ?: FOCUS_NOTIFICATION_ID
+        val pending = PendingIntent.getActivity(context, notificationId, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = android.app.Notification.Builder(context, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_menu_my_calendar)
             .setContentTitle(title)
@@ -43,13 +45,14 @@ class ReminderReceiver : BroadcastReceiver() {
             .setContentIntent(pending)
             .build()
         if (Build.VERSION.SDK_INT < 33 || context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            manager.notify(title.hashCode(), notification)
+            manager.notify(notificationId, notification)
         }
     }
 
     companion object {
         const val ACTION_TASK = "app.daymark.REMIND_TASK"
         const val ACTION_FOCUS = "app.daymark.REMIND_FOCUS"
+        private const val FOCUS_NOTIFICATION_ID = -1
         private const val CHANNEL = "daymark-reminders"
     }
 }

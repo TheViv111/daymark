@@ -137,7 +137,7 @@ dialog::backdrop{background:rgba(18,22,39,.32);backdrop-filter:blur(7px);-webkit
 .countdown-delete{position:absolute;right:12px;top:12px;border:0;background:transparent;color:var(--muted);cursor:pointer}
 .note-list{padding:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.note-card{display:flex;flex-direction:column;gap:9px;cursor:pointer}.note-card strong{font-size:14px}.note-card span{color:var(--muted);font-size:12px;white-space:pre-wrap}
 .task-attachment-preview{display:block;max-height:120px;max-width:100%;object-fit:contain;border-radius:12px;margin-top:8px}.detail-attachment{width:100%;max-height:320px;object-fit:contain;border-radius:14px;margin:14px 0}.detail-description{white-space:pre-wrap;line-height:1.55;font-size:13px;margin:16px 0}
-.habit-name.habit-edit{border:0;background:none;padding:0;text-align:left;font-weight:700;cursor:pointer}.habit-check{width:32px;height:32px;touch-action:manipulation}
+.habit-name.habit-edit{border:0;background:none;padding:0;text-align:left;font-weight:700;cursor:pointer}.habit-check{width:32px;height:32px;touch-action:auto}
 .settings-group{border-radius:18px;padding:16px;background:color-mix(in srgb,var(--surface-2) 55%,transparent);border:1px solid color-mix(in srgb,var(--line) 65%,transparent)}
 @keyframes page-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @keyframes dialog-enter{from{opacity:.5;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}

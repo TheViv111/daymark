@@ -1,4 +1,4 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:padding="16dp" android:background="@drawable/widget_surface">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/focus_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:padding="16dp" android:background="@drawable/widget_surface">
     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
         <TextView android:id="@+id/focus_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Focus" android:textColor="#D6D5E0" android:textSize="14sp" />
         <Chronometer android:id="@+id/focus_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="25:00" android:textColor="#F2F0F7" android:textSize="28sp" android:textStyle="bold" />

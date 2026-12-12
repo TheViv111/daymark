@@ -63,6 +63,10 @@ class MainActivity : Activity() {
             intent.removeExtra("daymark_task_id")
             web.evaluateJavascript("window.openDaymarkTask && window.openDaymarkTask(${org.json.JSONObject.quote(id)})", null)
         }
+        intent.getStringExtra("daymark_page")?.let { page ->
+            intent.removeExtra("daymark_page")
+            web.evaluateJavascript("window.openDaymarkPage && window.openDaymarkPage(${org.json.JSONObject.quote(page)})", null)
+        }
     }
     fun applyAppearance(appearance: String) {
         val dark = appearance == "dark"

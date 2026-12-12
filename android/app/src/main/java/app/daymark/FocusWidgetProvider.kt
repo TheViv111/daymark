@@ -38,6 +38,11 @@ class FocusWidgetProvider : AppWidgetProvider() {
             val now = System.currentTimeMillis()
             val seconds = if (running) ((focus.optLong("endsAt", now) - now) / 1000).toInt().coerceAtLeast(0) else focus.optInt("seconds", focus.optInt("minutes", 25) * 60)
             val views = RemoteViews(context.packageName, R.layout.widget_focus)
+            val dark=root.optString("appearance")=="dark"
+            val accent=when(root.optString("accent")){"plum"->0xff8653a8.toInt();"green"->0xff39745f.toInt();"amber"->0xff975923.toInt();else->0xff465bb8.toInt()}
+            views.setInt(R.id.focus_root,"setBackgroundResource",if(dark)R.drawable.widget_surface else R.drawable.widget_surface_light)
+            views.setTextColor(R.id.focus_title,accent)
+            views.setInt(R.id.focus_toggle,"setBackgroundColor",accent)
             views.setTextViewText(R.id.focus_title, focus.optString("mode", "Focus"))
             if (running && seconds > 0) { views.setChronometer(R.id.focus_time, SystemClock.elapsedRealtime() + seconds * 1000L, null, true); views.setChronometerCountDown(R.id.focus_time, true) }
             else { views.setChronometer(R.id.focus_time, SystemClock.elapsedRealtime() + seconds * 1000L, null, false); views.setTextViewText(R.id.focus_time, "%02d:%02d".format(seconds / 60, seconds % 60)) }

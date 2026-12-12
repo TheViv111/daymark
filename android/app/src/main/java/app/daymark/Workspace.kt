@@ -19,7 +19,13 @@ object Workspace {
     fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     fun read(context: Context): String? = prefs(context).getString(DATA, null)
     fun write(context: Context, json: String) { prefs(context).edit().putString(DATA, json).apply(); scheduleReminders(context, json); refresh(context) }
-    fun refresh(context: Context) { TasksWidgetProvider.updateAll(context); FocusWidgetProvider.updateAll(context) }
+    fun refresh(context: Context) { TasksWidgetProvider.updateAll(context); FocusWidgetProvider.updateAll(context); PlanningWidgets.updateAll(context); scheduleMidnightRefresh(context) }
+    private fun scheduleMidnightRefresh(context: Context) {
+        val next = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() + 1000
+        val intent = Intent(context, DailyWidgetRefreshReceiver::class.java).setAction(DailyWidgetRefreshReceiver.ACTION)
+        val pending = PendingIntent.getBroadcast(context, 9002, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).setAndAllowWhileIdle(AlarmManager.RTC, next, pending)
+    }
     fun updateTask(context: Context, id: String) {
         val root = runCatching { JSONObject(read(context) ?: return) }.getOrNull() ?: return
         val tasks = root.optJSONArray("tasks") ?: return

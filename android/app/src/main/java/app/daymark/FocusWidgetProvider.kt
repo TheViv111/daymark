@@ -40,8 +40,8 @@ class FocusWidgetProvider : AppWidgetProvider() {
             val seconds = if (running) ((focus.optLong("endsAt", now) - now) / 1000).toInt().coerceAtLeast(0) else focus.optInt("seconds", focus.optInt("minutes", 25) * 60)
             val views = RemoteViews(context.packageName, R.layout.widget_focus)
             views.setTextViewText(R.id.focus_title, focus.optString("mode", "Focus"))
-            if (running && seconds > 0) { views.setChronometer(R.id.focus_time, SystemClock.elapsedRealtime() + seconds * 1000L, null, true); views.setChronometerCountDown(R.id.focus_time, true); views.setChronometerRunning(R.id.focus_time, true) }
-            else { views.setChronometerRunning(R.id.focus_time, false); views.setTextViewText(R.id.focus_time, "%02d:%02d".format(seconds / 60, seconds % 60)) }
+            if (running && seconds > 0) { views.setChronometer(R.id.focus_time, SystemClock.elapsedRealtime() + seconds * 1000L, null, true); views.setChronometerCountDown(R.id.focus_time, true) }
+            else { views.setChronometer(R.id.focus_time, SystemClock.elapsedRealtime() + seconds * 1000L, null, false); views.setTextViewText(R.id.focus_time, "%02d:%02d".format(seconds / 60, seconds % 60)) }
             views.setTextViewText(R.id.focus_toggle, if (running) "Pause" else "Start")
             val action = PendingIntent.getBroadcast(context, 17001, Intent(context, FocusWidgetProvider::class.java).setAction(ACTION_TOGGLE), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             views.setOnClickPendingIntent(R.id.focus_toggle, action)

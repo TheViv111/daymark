@@ -11,3 +11,8 @@ dist/
 .preview-profile/
 .preview-mobile-profile/
 .feedback-*.ps1
+
+# Android build outputs
+android/.gradle/
+android/**/build/
+android/app/src/main/assets/www/

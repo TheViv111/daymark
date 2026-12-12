@@ -1,6 +1,6 @@
-const CACHE = 'daymark-shell-v3';
+const CACHE = 'daymark-shell-v5';
 const BASE = new URL('./', self.registration.scope);
-const SHELL = ['', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icon.svg'].map((path) => new URL(path, BASE).href);
+const SHELL = ['', 'index.html', 'styles.css', 'cloud.js', 'app.js', 'manifest.webmanifest', 'icon.svg'].map((path) => new URL(path, BASE).href);
 self.addEventListener('install', (event) => event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL))));
 self.addEventListener('activate', (event) => event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))));
 self.addEventListener('fetch', (event) => {

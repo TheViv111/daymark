@@ -24,8 +24,7 @@ class FocusWidgetProvider : AppWidgetProvider() {
             if (running && seconds == 0) { focus.put("running", false); focus.remove("endsAt") }
             else if (running) { focus.put("running", false); focus.put("seconds", seconds); focus.remove("endsAt") }
             else { focus.put("running", true); focus.put("endsAt", now + seconds * 1000L) }
-            Workspace.prefs(context).edit().putString("workspace", root.toString()).apply()
-            updateAll(context)
+            Workspace.write(context, root.toString())
         }
     }
     companion object {

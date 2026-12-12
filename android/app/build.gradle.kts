@@ -11,7 +11,7 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 
-val webFiles = listOf("index.html", "styles.css", "app.js", "icon.svg", "manifest.webmanifest", "sw.js")
+val webFiles = listOf("index.html", "styles.css", "cloud.js", "app.js", "icon.svg", "manifest.webmanifest", "sw.js")
 tasks.register<Copy>("copyDaymarkWeb") {
     from(rootProject.projectDir.parentFile)
     into(layout.projectDirectory.dir("src/main/assets/www"))

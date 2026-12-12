@@ -1,0 +1,11 @@
+<resources>
+    <style name="DaymarkTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">@color/daymark_window</item>
+        <item name="android:colorAccent">#465BB8</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#F5F6FA</item>
+        <item name="android:statusBarColor">#F5F6FA</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

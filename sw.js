@@ -1,4 +1,4 @@
-const CACHE = 'daymark-shell-v5';
+const CACHE = 'daymark-shell-v6';
 const BASE = new URL('./', self.registration.scope);
 const SHELL = ['', 'index.html', 'styles.css', 'cloud.js', 'app.js', 'manifest.webmanifest', 'icon.svg'].map((path) => new URL(path, BASE).href);
 self.addEventListener('install', (event) => event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL))));

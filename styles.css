@@ -161,3 +161,5 @@ body[data-appearance="dark"] .matrix-quadrant .quadrant-head.urgent{color:#f08b9
 body[data-appearance="dark"] .matrix-quadrant .quadrant-head.plan{color:#e5bb60;background:transparent}
 body[data-appearance="dark"] .matrix-quadrant .quadrant-head.delegate{color:#8da7ff;background:transparent}
 body[data-appearance="dark"] .matrix-quadrant .quadrant-head:not(.urgent):not(.plan):not(.delegate){color:#65d0b7;background:transparent}
+
+#sync-password{position:relative;z-index:2;pointer-events:auto!important;user-select:text!important;-webkit-user-select:text!important;touch-action:manipulation}

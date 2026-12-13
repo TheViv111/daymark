@@ -16,3 +16,7 @@ dist/
 android/.gradle/
 android/**/build/
 android/app/src/main/assets/www/
+
+# Built installers/APKs (published via GitHub Releases)
+*.apk
+desktop/dist/

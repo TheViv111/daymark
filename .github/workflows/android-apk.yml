@@ -6,7 +6,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   debug-apk:
@@ -20,8 +20,27 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Read app version
+        id: ver
+        run: |
+          echo "code=$(grep -oP 'versionCode = \K\d+' android/app/build.gradle.kts)" >> "$GITHUB_OUTPUT"
+          echo "name=$(grep -oP 'versionName = "\K[^"]+' android/app/build.gradle.kts)" >> "$GITHUB_OUTPUT"
       - name: Build debug APK
         run: gradle -p android app:assembleDebug
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="android-v${{ steps.ver.outputs.name }}-${{ steps.ver.outputs.code }}"
+          cp android/app/build/outputs/apk/debug/app-debug.apk Daymark.apk
+          gh release create "$tag" Daymark.apk \
+            --title "Daymark Android ${{ steps.ver.outputs.name }} (${{ steps.ver.outputs.code }})" \
+            --notes "Android build from main. Install over the existing app — Android keeps your data." \
+            || gh release upload "$tag" Daymark.apk --clobber
+      - name: Keep Windows release marked latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release edit "v$(node -p "require('./package.json').version")" --latest || true
       - uses: actions/upload-artifact@v4
         with:
           name: daymark-debug-apk

@@ -7,6 +7,10 @@ import android.os.Bundle
 import android.os.Build
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.view.View
+import android.view.WindowInsets
+import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -23,11 +27,18 @@ class MainActivity : Activity() {
         val appearance = runCatching { org.json.JSONObject(Workspace.read(this) ?: "{}").optString("appearance", "light") }.getOrDefault("light")
         applyAppearance(appearance)
         web = WebView(this)
+        web.isFocusable = true
+        web.isFocusableInTouchMode = true
+        web.requestFocus(View.FOCUS_DOWN)
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.allowFileAccess = true
         web.settings.allowContentAccess = false
         web.settings.setSupportZoom(false)
+        web.settings.builtInZoomControls = false
+        web.settings.displayZoomControls = false
+        web.settings.useWideViewPort = false
+        web.settings.loadWithOverviewMode = false
         web.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(view: WebView?, callback: ValueCallback<Array<Uri>>?, params: FileChooserParams?): Boolean {
                 fileChooserCallback?.onReceiveValue(null)
@@ -44,9 +55,11 @@ class MainActivity : Activity() {
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) { syncIntoPage() }
         }
-        web.setOnApplyWindowInsetsListener { view, insets ->
-            view.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop, insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
-            insets
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.setDecorFitsSystemWindows(true)
+        } else {
+            @Suppress("DEPRECATION")
+            run { window.decorView.systemUiVisibility = 0 }
         }
         setContentView(web)
         web.requestApplyInsets()
@@ -73,6 +86,7 @@ class MainActivity : Activity() {
         val barColor = if (dark) Color.rgb(13, 15, 20) else Color.rgb(245, 246, 250)
         window.statusBarColor = barColor
         window.navigationBarColor = barColor
+        window.setBackgroundDrawable(ColorDrawable(barColor))
         window.decorView.systemUiVisibility = if (dark) 0 else android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
     }
     override fun onResume() { super.onResume(); if (::web.isInitialized) syncIntoPage() }

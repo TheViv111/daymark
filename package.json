@@ -1,0 +1,53 @@
+{
+  "name": "daymark",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Daymark — a calmer place to plan your day, habits, and focus.",
+  "main": "desktop/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.daymark.app",
+    "productName": "Daymark",
+    "publish": { "provider": "github", "owner": "TheViv111", "repo": "daymark" },
+    "directories": {
+      "output": "desktop/dist"
+    },
+    "files": [
+      "desktop/main.js",
+      "index.html",
+      "styles.css",
+      "app.js",
+      "cloud.js",
+      "sw.js",
+      "manifest.webmanifest",
+      "icon.svg",
+      "icon-32.png",
+      "icon-48.png",
+      "icon-192.png",
+      "icon-512.png",
+      "apple-touch-icon.png"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "icon-512.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Daymark"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}

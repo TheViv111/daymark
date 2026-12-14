@@ -34,7 +34,7 @@ const icons = {
   inbox: '<path d="M4 4h16v16H4z"/><path d="M4 13h4l2 3h4l2-3h4"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2m-17.1 7.1 1.4-1.4m11.4-11.4 1.4-1.4"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>',
-  habit: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4m-8 8 2 2 4-4"/>',
+  habit: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/><path d="m9 16 2 2 4-4"/>',
   focus: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   matrix: '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>',
   chart: '<path d="M3 3v18h18m-13-7 4-4 4 3 5-7"/>',
@@ -253,7 +253,6 @@ function organizer() {
       <span class="tag-dot" style="background:${esc(t.color)}"></span><span class="org-name">${esc(t.name)}</span>${n ? `<span class="count">${n}</span>` : ''}</button>`;
   }).join('')}` : '';
   return `<aside class="organizer ${ui.module === 'tasks' ? '' : 'hidden'}" aria-label="Task organizer">
-    <button class="new-task-button" data-action="new-task">${ic('plus', 16)}<span>New task</span><span class="keycap">N</span></button>
     ${entry('today', 'sun', 'Today', counts.today)}
     ${entry('next7', 'calendar', 'Next 7 Days', counts.next7)}
     ${entry('inbox', 'inbox', 'Inbox', counts.inbox)}
@@ -452,7 +451,6 @@ function tasksPage() {
       <button class="soft-button ${ui.selecting ? 'selected' : ''}" data-action="select-mode">${ic('check', 14)} Select</button>
       <button class="soft-button" data-action="sort">${ic('sort', 14)} ${esc(ui.sort)}</button>
       <button class="soft-button" data-action="filter-menu">${ic('filter', 14)} Filter${ui.filter ? ' •' : ''}</button>
-      <button class="primary-button" data-action="new-task">${ic('plus', 15)} Add task</button>
     </div>
   </header>`;
 
@@ -914,6 +912,7 @@ function statsPage() {
 function settingsPage() {
   const connected = window.DaymarkCloud?.hasPassword();
   const lastSync = localStorage.getItem('daymark-last-sync');
+  const remindersOn = 'Notification' in window && Notification.permission === 'granted' && remindersEnabled();
   return `<header class="page-head"><div class="page-head-main"><h1 class="page-title">Settings</h1><div class="page-subtitle">Make Daymark feel like yours.</div></div></header>
     <div class="day-layout">
       <section class="content-panel">
@@ -934,7 +933,7 @@ function settingsPage() {
         <div class="settings-group"><div class="settings-title">Your data</div><p class="settings-copy">Export a backup anytime. Sync uses an encrypted HTTPS connection.</p>
           <div class="settings-actions"><button class="soft-button" data-action="export">${ic('download', 14)} Export backup</button><button class="soft-button" data-action="import">Import backup</button><button class="soft-button" data-action="ics">Export calendar (.ics)</button><button class="soft-button" data-action="open-widgets">${ic('widgets', 14)} Widget studio</button><input type="file" id="import-file" accept="application/json" hidden></div></div>
         <div class="settings-group"><div class="settings-title">Reminders</div><p class="settings-copy">Allow notifications for task and focus reminders.</p>
-          <div class="settings-actions"><button class="soft-button" data-action="notifications">Enable reminders</button></div></div>
+          <div class="settings-actions"><button class="soft-button" data-action="notifications">${remindersOn ? 'Disable reminders' : 'Enable reminders'}</button></div></div>
       </section>
       <aside class="summary-panel"><div class="summary-title">Your workspace</div>
         <div class="focus-stat"><span>Lists</span><strong>${state.lists.length}</strong></div>
@@ -982,7 +981,7 @@ function render() {
   const showOrganizer = ui.module === 'tasks';
   const showDetail = ui.module === 'tasks' || ui.module === 'habits';
   const detailOpen = ui.module === 'tasks' ? !!ui.selected : !!ui.habitSelected;
-  const shell = `<div class="app-shell ${showOrganizer ? 'with-organizer' : ''} ${showDetail ? 'with-detail' : ''} ${detailOpen ? 'detail-open' : ''}" data-module="${ui.module}">
+  const shell = `<div class="app-shell ${showOrganizer ? 'with-organizer' : ''} ${showDetail ? 'with-detail' : ''} ${detailOpen ? 'detail-open' : ''}">
     ${rail()}
     ${organizer()}
     <main class="main-area">
@@ -1252,6 +1251,7 @@ function updateField(id, field, value) {
 document.addEventListener('click', (e) => {
   const target = e.target.closest('[data-action],[data-module],[data-view],[data-page],[data-close]');
   if (document.body.classList.contains('nav-open') && !e.target.closest('.organizer,.mobile-menu')) document.body.classList.remove('nav-open');
+  if (e.target.closest('input, select, textarea, [contenteditable="true"]')) return;
   if (!target) return;
   if (target.dataset.module) { ui.module = target.dataset.module; ui.selected = ui.selected && ui.module === 'tasks' ? ui.selected : ui.selected; ui.mobileMore = false; ui.query = ''; document.body.classList.remove('nav-open'); render(); return; }
   if (target.dataset.view) {
@@ -1364,7 +1364,13 @@ document.addEventListener('click', (e) => {
     case 'import': $('#import-file').click(); return;
     case 'ics': exportICS(); toast('Calendar export downloaded.'); return;
     case 'open-widgets': ui.module = 'widgets'; render(); return;
-    case 'notifications': if (!('Notification' in window)) { toast('Notifications are not available here.'); return; } Notification.requestPermission().then((p) => toast(p === 'granted' ? 'Reminders enabled.' : 'You can enable reminders in settings.')); return;
+    case 'notifications': {
+      if (!('Notification' in window)) { toast('Notifications are not available here.'); return; }
+      if (Notification.permission === 'granted' && remindersEnabled()) { localStorage.setItem('daymark-reminders', '0'); render(); toast('Reminders disabled.'); return; }
+      if (Notification.permission === 'granted') { localStorage.setItem('daymark-reminders', '1'); render(); toast('Reminders enabled.'); return; }
+      Notification.requestPermission().then((p) => { if (p === 'granted') localStorage.setItem('daymark-reminders', '1'); render(); toast(p === 'granted' ? 'Reminders enabled.' : 'Notifications are off. Allow them in browser or system settings, then try again.'); });
+      return;
+    }
     case 'widget-preset': ui.widgetPreset = target.dataset.value; render(); return;
     case 'priority-select': { const form = target.closest('form'); form.querySelector('[name="priority"]').value = target.dataset.value; form.querySelectorAll('.priority-chip').forEach((x) => x.classList.toggle('selected', x === target)); return; }
     case 'form-tag': {
@@ -1396,7 +1402,7 @@ document.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (e.target.id === 'inline-add') {
     const title = new FormData(e.target).get('title');
-    if (String(title).trim()) { newTask({ title: String(title).trim(), list: e.target.dataset.list || ui.list || undefined }); }
+    if (String(title).trim()) { newTask({ title: String(title).trim(), list: e.target.dataset.list || ui.list || undefined }); $('#inline-add input[name="title"]')?.focus(); }
     return;
   }
   if (e.target.id === 'space-form') {
@@ -1734,6 +1740,7 @@ async function cloudStartup() {
 }
 
 /* Reminders, focus ticking, and ambient sound. */
+const remindersEnabled = () => localStorage.getItem('daymark-reminders') !== '0';
 const remindedAtTime = (t) => {
   if (!t.due || !t.reminder || t.done) return null;
   const [y, m, d] = t.due.split('-').map(Number); const [h, mi] = String(t.time || '09:00').split(':').map(Number);
@@ -1741,7 +1748,7 @@ const remindedAtTime = (t) => {
   const dt = new Date(y, m - 1, d, h, mi); dt.setMinutes(dt.getMinutes() - off); return dt.getTime();
 };
 function checkReminders() {
-  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  if (!remindersEnabled() || !('Notification' in window) || Notification.permission !== 'granted') return;
   const now = Date.now(); let changed = false;
   state.tasks.forEach((t) => { const at = remindedAtTime(t); if (at && at <= now && !t.remindedAt) { t.remindedAt = new Date().toISOString(); changed = true; try { new Notification('Daymark reminder', { body: t.title }); } catch {} } });
   if (changed) save();
@@ -1762,7 +1769,7 @@ function tick() {
     f.records.push({ id: uid(), mode: 'Focus', minutes: f.minutes, at: new Date().toISOString(), taskTitle: getTask(f.taskId)?.title || '' });
     if (ui.timer) clearInterval(ui.timer); ui.timer = null;
     toast('Focus session complete. Take a short break.');
-    if ('Notification' in window && Notification.permission === 'granted') new Notification('Daymark focus', { body: 'Your focus session is complete.' });
+    if (remindersEnabled() && 'Notification' in window && Notification.permission === 'granted') new Notification('Daymark focus', { body: 'Your focus session is complete.' });
     save(); render(); return;
   }
   save(false, false);

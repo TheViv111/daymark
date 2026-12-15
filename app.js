@@ -41,6 +41,8 @@ const icons = {
   widgets: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/>',
   settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
   more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  moreV: '<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>',
+  bulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
   close: '<path d="m18 6-12 12M6 6l12 12"/>',
   left: '<path d="m15 18-6-6 6-6"/>',
   right: '<path d="m9 18 6-6-6-6"/>',
@@ -68,7 +70,10 @@ const icons = {
   repeat: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   sliders: '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>',
-  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>'
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.4l6.1-.8Z"/>',
+  heart: '<path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.7 5c1.7 0 3.3.9 4.3 2.3C13 5.9 14.6 5 16.3 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8Z"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m4-6 5-5 5 5m-5-5v14"/>'
 };
 const ic = (name, size = 18) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || icons.note}</svg>`;
 
@@ -82,9 +87,11 @@ const DEFAULT_STATE = {
   habits: [],
   countdowns: [],
   externalCalendars: [],
-  focus: { minutes: 25, shortBreak: 5, longBreak: 15, seconds: 1500, running: false, mode: 'Focus', sessions: 0, minutesToday: 0, records: [], sound: 'off', taskId: null, stopwatchSeconds: 0 },
+  focus: { minutes: 25, shortBreak: 5, longBreak: 15, seconds: 1500, running: false, mode: 'Focus', sessions: 0, minutesToday: 0, records: [], sound: 'off', taskId: null, presetId: null, stopwatchSeconds: 0 },
+  focusPresets: [],
   appearance: 'light',
-  accent: 'blue'
+  accent: 'blue',
+  settings: { mobileBottomTabs: ['tasks', 'matrix', 'habits', 'focus'], calendarMobileListMode: 'grouped', habitSettings: { ringtone: 'default', sortByCheckinStatus: false, showInToday: true, sections: [] }, countdownShowGroup: false, matrixShowCompleted: false, matrixCompact: false, matrixLabels: ['Urgent & Important', 'Not Urgent & Important', 'Urgent & Unimportant', 'Not Urgent & Unimportant'], timeFormat: '12h', defaultList: null }
 };
 
 const DEMO_TASKS = new Set(['t1|Review the Q3 product roadmap', 't2|Reply to Maya about the launch plan', 't3|Pick up groceries for dinner', 't4|Read 20 pages', 't5|Send the revised project brief', 't6|Book a dentist appointment', 't7|Plan next week', 't8|Draft onboarding email']);
@@ -92,6 +99,9 @@ const DEMO_TASKS = new Set(['t1|Review the Q3 product roadmap', 't2|Reply to May
 /* Move a task's legacy `tag` string into the `tags` array and register tag colors. */
 function migrate(data) {
   const next = { ...DEFAULT_STATE, ...(data || {}), focus: { ...DEFAULT_STATE.focus, ...(data?.focus || {}) } };
+  next.settings = { ...DEFAULT_STATE.settings, ...(data?.settings || {}) };
+  if (!Array.isArray(next.settings.mobileBottomTabs) || !next.settings.mobileBottomTabs.length) next.settings.mobileBottomTabs = [...DEFAULT_STATE.settings.mobileBottomTabs];
+  next.settings.habitSettings = { ...DEFAULT_STATE.settings.habitSettings, ...(data?.settings?.habitSettings || {}) };
   next.tasks = (next.tasks || []).filter((t) => !DEMO_TASKS.has(`${t.id}|${t.title}`));
   next.habits = (next.habits || []).filter((h) => !(/^h[1-4]$/.test(h.id) && ['Morning walk', 'Read for 20 minutes', 'Drink enough water', 'Stretch and reset'].includes(h.name)));
   next.lists = (next.lists || DEFAULT_STATE.lists).map((l, i) => ({ id: l.id || uid(), name: l.name, color: l.color || LIST_COLORS[i % LIST_COLORS.length], sections: l.sections || [] }));
@@ -99,6 +109,8 @@ function migrate(data) {
   next.countdowns = next.countdowns || [];
   next.externalCalendars = next.externalCalendars || [];
   next.focus.records = next.focus.records || [];
+  next.focus.presetId = data?.focus?.presetId || null;
+  next.focusPresets = (data?.focusPresets || []).map((p) => ({ id: p.id || uid(), name: p.name || 'Focus timer', icon: p.icon || 'focus', mode: p.mode === 'stopwatch' ? 'stopwatch' : 'pomo', durationMinutes: clamp(Number(p.durationMinutes) || 25, 1, 480), linkedTaskId: p.linkedTaskId || null, archivedAt: p.archivedAt || null }));
   const ensureTag = (name) => { if (name && !next.tags.some((t) => t.name === name)) next.tags.push({ name, color: TAG_COLORS[next.tags.length % TAG_COLORS.length] }); };
   next.tasks = next.tasks.map((t) => {
     const tags = Array.isArray(t.tags) ? [...t.tags] : (t.tag ? [t.tag] : []);
@@ -129,8 +141,8 @@ function migrate(data) {
       createdAt: t.createdAt || new Date().toISOString()
     };
   });
-  next.countdowns = next.countdowns.map((c) => ({ id: c.id || uid(), name: c.name || '', date: c.date || '', display: c.display || c.unit || 'days', image: c.image || '' }));
-  next.habits = next.habits.map((h) => ({ id: h.id || uid(), name: h.name || '', desc: h.desc || '', icon: h.icon || 'habit', group: h.group || 'Every day', color: h.color || '', log: h.log || {} }));
+  next.countdowns = next.countdowns.map((c) => ({ id: c.id || uid(), name: c.name || '', date: c.date || '', display: c.display || c.unit || 'days', image: c.image || '', archivedAt: c.archivedAt || null }));
+  next.habits = next.habits.map((h) => ({ id: h.id || uid(), name: h.name || '', desc: h.desc || '', icon: h.icon || 'habit', group: h.group || 'Every day', color: h.color || '', log: h.log || {}, archivedAt: h.archivedAt || null }));
   // Drop list entries that only existed to hold demo tasks.
   next.lists = next.lists.filter((l) => !((l.name === 'Work' || l.name === 'Learning') && !next.tasks.some((t) => t.list === l.name) && l.sections.length === 0));
   return next;
@@ -163,6 +175,7 @@ const liveTasks = () => state.tasks.filter((t) => !t.deletedAt);
 const listColor = (name) => getList(name)?.color || '#878fc7';
 const tagColor = (name) => state.tags.find((t) => t.name === name)?.color || '#6f78b4';
 const openTasks = () => liveTasks().filter((t) => !t.done && t.type !== 'note');
+const defaultListName = () => (state.settings?.defaultList && state.lists.some((l) => l.name === state.settings.defaultList) ? state.settings.defaultList : null);
 
 /* ------------------------------------------------------------------ 5. ui state */
 const ui = {
@@ -185,16 +198,46 @@ const ui = {
   habitMonth: new Date().getMonth(),
   habitYear: new Date().getFullYear(),
   habitSelected: null,
+  habitPage: 'main',
+  habitDay: today(),
+  habitStatsTab: 'week',
+  habitManageTab: 'active',
+  habitCollapsed: {},
+  habitRecordAnchor: null,
+  jumpY: null, jumpM: null, jumpSelected: null,
   countdownFormat: {},
   matrixFocus: false,
   selecting: false,
   sel: new Set(),
   navOpen: false,
   mobileMore: false,
+  tasksMenu: false,
+  tabEdit: false,
+  quickAdd: null,
+  qaMenu: null,
   bandExpanded: false,
   arrangeOpen: false,
   searchOpen: false,
-  searchSel: 0
+  searchSel: 0,
+  calViewMobile: 'list',
+  calSwitcher: false,
+  calOverflow: false,
+  calFilterOpen: false,
+  calSelect: false,
+  weekLayout: 'blocks',
+  focusPage: 'main',
+  focusMenu: false,
+  focusStatsRange: 'week',
+  focusStatsOffset: 0,
+  focusStatsAnchor: null,
+  focusCustomFrom: null,
+  focusCustomTo: null,
+  focusTrendOffset: 0,
+  focusRankSort: 'time',
+  presetIcon: 'focus',
+  presetMode: 'pomo',
+  countdownMenu: false,
+  matrixMenu: false
 };
 
 const toast = (message, undo) => {
@@ -253,6 +296,13 @@ function organizer() {
       <span class="tag-dot" style="background:${esc(t.color)}"></span><span class="org-name">${esc(t.name)}</span>${n ? `<span class="count">${n}</span>` : ''}</button>`;
   }).join('')}` : '';
   return `<aside class="organizer ${ui.module === 'tasks' ? '' : 'hidden'}" aria-label="Task organizer">
+    <div class="org-mobile-head">
+      <span class="org-avatar">D</span>
+      <span class="org-id"><strong>Daymark</strong><small>Personal workspace</small></span>
+      <button class="icon-button" data-action="search" aria-label="Search">${ic('search', 19)}</button>
+      <button class="icon-button" data-module="settings" aria-label="Settings">${ic('settings', 19)}</button>
+    </div>
+    <div class="org-scroll">
     ${entry('today', 'sun', 'Today', counts.today)}
     ${entry('next7', 'calendar', 'Next 7 Days', counts.next7)}
     ${entry('inbox', 'inbox', 'Inbox', counts.inbox)}
@@ -261,8 +311,14 @@ function organizer() {
     <button class="org-row org-add" data-action="new-list"><span class="org-icon">${ic('plus', 15)}</span><span class="org-name">New list</span></button>
     ${tagRows}
     <div class="org-label">More</div>
+    <button class="org-row ${ui.filter ? 'active' : ''}" data-action="filter-menu"><span class="org-icon">${ic('filter', 16)}</span><span class="org-name">Filters</span>${ui.filter ? '<span class="count">On</span>' : ''}</button>
     ${entry('completed', 'check', 'Completed', 0)}
     ${entry('trash', 'trash', 'Trash', 0)}
+    </div>
+    <div class="org-mobile-foot">
+      <button class="soft-button" data-action="new-list">${ic('plus', 15)} Add list</button>
+      <button class="icon-button" data-action="manage-lists" aria-label="Manage lists">${ic('sliders', 19)}</button>
+    </div>
   </aside>`;
 }
 
@@ -562,6 +618,7 @@ function weekDaysFor(offset) {
 }
 
 function habitsPage() {
+  if (window.innerWidth <= 820) return habitsPageMobile();
   const days = weekDaysFor(ui.habitWeek);
   const fullDay = (iso) => state.habits.length > 0 && state.habits.every((h) => h.log?.[iso]);
   const strip = `<div class="habit-strip">${days.map((iso) => `<button class="habit-strip-day ${iso === today() ? 'today' : ''}" data-action="habit-open-day" data-date="${iso}">
@@ -590,6 +647,159 @@ function habitsPage() {
       ${state.habits.length ? groupMarkup : `<div class="empty-state"><strong>No habits yet</strong>Add a small routine you want to keep.</div>`}
       ${state.habits.length ? habitHeat() : ''}
     </section>`;
+}
+
+const activeHabits = () => state.habits.filter((h) => !h.archivedAt);
+function habitRowMobile(h, { archived = false, manage = false } = {}) {
+  const done = !!h.log?.[ui.habitDay];
+  const stat = `<span class="habit-mstat"><b>${habitTotal(h)}</b><small>Total Days</small></span>`;
+  const tail = manage
+    ? `<button class="soft-button" data-action="${archived ? 'habit-restore' : 'habit-archive'}" data-id="${esc(h.id)}">${archived ? 'Restore' : 'Archive'}</button>`
+    : stat;
+  return `<div class="habit-mrow${done && !manage ? ' done' : ''}">
+    ${manage ? '' : `<button class="cal-row-check ${done ? 'on' : ''}" data-action="habit" data-id="${esc(h.id)}" data-date="${esc(ui.habitDay)}" aria-label="Toggle check-in for ${esc(h.name)}">${done ? ic('check', 13) : ''}</button>`}
+    <span class="habit-micon">${ic(h.icon || 'habit', 17)}</span>
+    <button class="habit-mmain" data-action="${manage ? 'edit-habit' : 'habit-select'}" data-id="${esc(h.id)}"><span class="cal-row-title">${esc(h.name)}</span>${h.desc ? `<small>${esc(h.desc)}</small>` : ''}</button>
+    ${tail}
+  </div>`;
+}
+function habitSectionsMobile({ archived = false, manage = false } = {}) {
+  const hs = state.habits.filter((h) => (archived ? !!h.archivedAt : !h.archivedAt));
+  const groups = new Map();
+  hs.forEach((h) => { const g = h.group || 'Every day'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(h); });
+  const sortOn = !archived && !manage && state.settings.habitSettings?.sortByCheckinStatus;
+  return [...groups.entries()].map(([name, list]) => {
+    const arr = [...list];
+    if (sortOn) arr.sort((a, b) => (a.log?.[ui.habitDay] ? 1 : 0) - (b.log?.[ui.habitDay] ? 1 : 0));
+    const collapsed = ui.habitCollapsed[name];
+    return `<section class="habit-sec">
+      <button class="habit-sec-head" data-action="habit-section" data-value="${esc(name)}" aria-expanded="${!collapsed}"><span>${esc(name)}</span><span class="habit-sec-count">${arr.length}</span><span class="habit-sec-chev ${collapsed ? 'rot' : ''}">${ic('chevron', 16)}</span></button>
+      ${collapsed ? '' : `<div class="habit-sec-body">${arr.map((h) => habitRowMobile(h, { archived, manage })).join('')}</div>`}
+    </section>`;
+  }).join('');
+}
+function habitsPageMobile() {
+  const page = ui.habitPage || 'main';
+  if (page === 'stats') return habitStatsPage();
+  if (page === 'manage') return habitManagePage();
+  if (page === 'settings') return habitSettingsPage();
+  const days = weekDaysFor(ui.habitWeek);
+  const active = activeHabits();
+  const full = (iso) => active.length > 0 && active.every((h) => h.log?.[iso]);
+  const strip = `<div class="cal-strip">
+    <button class="icon-button" data-action="habit-week" data-value="-1" aria-label="Previous week">${ic('left', 18)}</button>
+    ${days.map((iso) => `<button class="cal-strip-day ${iso === ui.habitDay ? 'active' : ''} ${iso === today() ? 'today' : ''}" data-action="habit-day" data-date="${iso}"><span>${parseDay(iso).toLocaleDateString(undefined, { weekday: 'narrow' })}</span><b>${parseDay(iso).getDate()}</b>${full(iso) ? '<i class="strip-dot"></i>' : ''}</button>`).join('')}
+    <button class="icon-button" data-action="habit-week" data-value="1" aria-label="Next week">${ic('right', 18)}</button>
+  </div>`;
+  return `<div class="mob-head"><span class="mob-head-title">Habit</span><span class="topbar-spacer"></span>
+    <button class="icon-button" data-action="habit-page" data-value="stats" aria-label="Habit statistics">${ic('chart', 20)}</button>
+    <button class="icon-button" data-action="habit-page" data-value="manage" aria-label="Manage habits">${ic('list', 20)}</button>
+    <button class="icon-button" data-action="habit-page" data-value="settings" aria-label="Habit settings">${ic('sliders', 20)}</button></div>
+    ${strip}
+    ${active.length ? habitSectionsMobile() : `<div class="empty-state"><strong>No habits yet</strong>Add a small routine you want to keep.</div>`}`;
+}
+function habitStatsWeek() {
+  const hs = activeHabits();
+  if (!hs.length) return `<div class="empty-state"><strong>No habits yet</strong>Add a habit to see weekly check-ins.</div>`;
+  const days = weekDaysFor(ui.habitWeek);
+  return `<section class="cal-card">
+    <div class="habit-stats-nav"><button class="subtle-icon" data-action="habit-week" data-value="-1" aria-label="Previous week">${ic('left', 15)}</button><strong>This Week</strong><button class="subtle-icon" data-action="habit-week" data-value="1" aria-label="Next week">${ic('right', 15)}</button></div>
+    <div class="habit-stats-grid" style="grid-template-columns:minmax(0,1fr) repeat(7,30px)">
+      <span></span>${days.map((iso) => `<span class="habit-stats-dow ${iso === today() ? 'today' : ''}">${parseDay(iso).toLocaleDateString(undefined, { weekday: 'narrow' })}</span>`).join('')}
+      ${hs.map((h) => `<span class="habit-stats-name">${ic(h.icon || 'habit', 14)}<span>${esc(h.name)}</span></span>${days.map((iso) => `<button class="habit-cell ${h.log?.[iso] ? 'on' : ''}" data-action="habit" data-id="${esc(h.id)}" data-date="${iso}" aria-label="${esc(h.name)} on ${iso}">${h.log?.[iso] ? ic('check', 12) : ''}</button>`).join('')}`).join('')}
+    </div></section>`;
+}
+function habitStatsMonth() {
+  const hs = activeHabits();
+  if (!hs.length) return `<div class="empty-state"><strong>No habits yet</strong>Add a habit to see monthly check-ins.</div>`;
+  const y = ui.habitYear, m = ui.habitMonth;
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const pad = new Date(y, m, 1).getDay();
+  const now = today();
+  return `<div class="habit-stats-nav"><button class="subtle-icon" data-action="habit-month" data-value="-1" aria-label="Previous month">${ic('left', 15)}</button><strong>${monthName(y, m)} ${y}</strong><button class="subtle-icon" data-action="habit-month" data-value="1" aria-label="Next month">${ic('right', 15)}</button></div>
+  <div class="habit-month-grid">${hs.map((h) => {
+    let cells = '';
+    for (let i = 0; i < pad; i++) cells += '<span class="habit-mini-cell"></span>';
+    for (let d = 1; d <= daysInMonth; d++) { const iso = isoDate(new Date(y, m, d)); const cls = h.log?.[iso] ? 'done' : iso < now ? 'missed' : 'future'; cells += `<span class="habit-mini-cell ${cls}"></span>`; }
+    return `<section class="cal-card habit-mini"><button class="habit-mini-head" data-action="habit-select" data-id="${esc(h.id)}">${ic(h.icon || 'habit', 15)}<span>${esc(h.name)}</span></button><div class="habit-mini-grid">${cells}</div></section>`;
+  }).join('')}</div>`;
+}
+function habitStatsRecord() {
+  const hs = activeHabits();
+  if (!hs.length) return `<div class="empty-state"><strong>No habits yet</strong>Add a habit to see its record.</div>`;
+  const anchor = parseDay(ui.habitRecordAnchor || today());
+  const days = Array.from({ length: 14 }, (_, i) => { const d = new Date(anchor); d.setDate(d.getDate() - i); return isoDate(d); });
+  return days.map((iso) => `<section class="cal-card">
+    <button class="habit-record-head" data-action="habit-record-day" data-date="${iso}"><span>${fmtDay(iso, { weekday: 'long', month: 'long', day: 'numeric' })}</span>${ic('right', 15)}</button>
+    ${hs.map((h) => { const done = !!h.log?.[iso]; return `<div class="habit-record-row"><span class="habit-micon sm">${ic(h.icon || 'habit', 14)}</span><span class="cal-row-title">${esc(h.name)}</span><span class="habit-bar"><i style="width:${done ? 100 : 0}%"></i></span><span class="habit-record-status">${done ? 'Checked' : 'Due'}</span></div>`; }).join('')}
+  </section>`).join('');
+}
+function habitStatsPage() {
+  const tab = ui.habitStatsTab || 'week';
+  const tabBtn = (v, l) => `<button class="${tab === v ? 'active' : ''}" data-action="habit-stats-tab" data-value="${v}">${l}</button>`;
+  const body = tab === 'month' ? habitStatsMonth() : tab === 'record' ? habitStatsRecord() : habitStatsWeek();
+  return `<div class="mob-head">
+    <button class="icon-button" data-action="habit-sub-close" aria-label="Close statistics">${ic('close', 20)}</button>
+    <div class="pill-tabs">${tabBtn('week', 'Week')}${tabBtn('month', 'Month')}${tabBtn('record', 'Record')}</div>
+    <span class="topbar-spacer"></span>
+    ${tab !== 'record' ? `<button class="icon-button" data-action="habit-share" aria-label="Download habit statistics">${ic('download', 19)}</button>` : '<span class="topbar-left-spacer"></span>'}
+  </div>${body}`;
+}
+function habitManagePage() {
+  const tab = ui.habitManageTab || 'active';
+  const archived = tab === 'archived';
+  const hs = state.habits.filter((h) => (archived ? !!h.archivedAt : !h.archivedAt));
+  return `<div class="mob-head">
+    <button class="icon-button" data-action="habit-sub-close" aria-label="Back">${ic('arrowLeft', 20)}</button>
+    <div class="underline-tabs">
+      <button class="${!archived ? 'active' : ''}" data-action="habit-manage-tab" data-value="active">Active</button>
+      <button class="${archived ? 'active' : ''}" data-action="habit-manage-tab" data-value="archived">Archived</button>
+    </div></div>
+    ${hs.length ? habitSectionsMobile({ archived, manage: true }) : `<div class="empty-state"><strong>${archived ? 'Nothing archived' : 'No active habits'}</strong>${archived ? 'Archived habits rest here.' : 'Add a small routine you want to keep.'}</div>`}`;
+}
+function habitSettingsPage() {
+  const hs = state.settings.habitSettings || {};
+  const toggleRow = (key, label, help) => { const on = hs[key] !== false; return `<div class="manage-row habit-set-row"><span class="habit-set-main"><span class="manage-name">${label}</span>${help ? `<small>${help}</small>` : ''}</span><button type="button" class="soft-button ${on ? 'selected' : ''}" data-action="habit-setting-toggle" data-value="${key}" aria-pressed="${on}">${on ? 'On' : 'Off'}</button></div>`; };
+  return `<div class="mob-head"><button class="icon-button" data-action="habit-sub-close" aria-label="Back">${ic('arrowLeft', 20)}</button><span class="mob-head-title">Habit Settings</span></div>
+  <section class="cal-card habit-settings-card">
+    <button class="habit-set-rowline" data-action="habit-ring"><span class="habit-set-main"><span class="manage-name">Habit Ringtone</span><small>Default</small></span>${ic('right', 16)}</button>
+    ${toggleRow('sortByCheckinStatus', 'Sort by Check-in Status', 'Unchecked habits appear at the top of the list')}
+    <button class="habit-set-rowline" data-action="habit-manage-sections"><span class="habit-set-main"><span class="manage-name">Manage Section</span><small>Add, rename or remove sections</small></span>${ic('right', 16)}</button>
+    ${toggleRow('showInToday', 'Show in “Today” &amp; “Next 7 days”', '')}
+  </section>`;
+}
+function habitJumpDialog() {
+  const d = $('#task-dialog');
+  if (ui.jumpY == null) { const base = parseDay(ui.habitDay || today()); ui.jumpY = base.getFullYear(); ui.jumpM = base.getMonth(); ui.jumpSelected = ui.habitDay || today(); }
+  const y = ui.jumpY, m = ui.jumpM;
+  const pad = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  let cells = '';
+  for (let i = 0; i < pad; i++) cells += '<span></span>';
+  for (let dd = 1; dd <= daysInMonth; dd++) {
+    const iso = isoDate(new Date(y, m, dd));
+    const has = state.habits.some((h) => h.log?.[iso]);
+    cells += `<button type="button" class="jump-day ${iso === ui.jumpSelected ? 'sel' : ''} ${iso === today() ? 'today' : ''}" data-action="habit-jump-day" data-date="${iso}">${dd}${has ? '<i class="jump-dot"></i>' : ''}</button>`;
+  }
+  d.innerHTML = `<div class="dialog-head"><h2>Go to date</h2><button type="button" class="icon-button" data-close="task-dialog">${ic('close', 17)}</button></div>
+  <div class="dialog-body">
+    <div class="habit-stats-nav"><button type="button" class="subtle-icon" data-action="habit-jump-month" data-value="-1" aria-label="Previous month">${ic('left', 15)}</button><strong>${monthName(y, m)} ${y}</strong><button type="button" class="subtle-icon" data-action="habit-jump-month" data-value="1" aria-label="Next month">${ic('right', 15)}</button></div>
+    <div class="habit-cal-weekdays">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((x) => `<span>${x}</span>`).join('')}</div>
+    <div class="jump-grid">${cells}</div>
+  </div>
+  <div class="dialog-foot"><button type="button" class="soft-button" data-action="habit-jump-cancel">Cancel</button><button type="button" class="primary-button" data-action="habit-jump-confirm">Confirm</button></div>`;
+  if (!d.open) d.showModal();
+}
+function manageSectionsDialog() {
+  const d = $('#task-dialog');
+  const names = [...new Set(state.habits.map((h) => h.group || 'Every day'))];
+  d.innerHTML = `<div class="dialog-head"><h2>Manage sections</h2><button type="button" class="icon-button" data-close="task-dialog">${ic('close', 17)}</button></div>
+  <div class="dialog-body">
+    ${names.map((name) => `<div class="manage-row"><input class="section-rename-input" value="${esc(name)}" aria-label="Section name"><span class="count">${state.habits.filter((h) => (h.group || 'Every day') === name).length}</span><button type="button" class="soft-button" data-action="habit-section-rename" data-name="${esc(name)}">Save</button><button type="button" class="soft-button danger-text" data-action="habit-section-delete" data-name="${esc(name)}" ${names.length <= 1 ? 'disabled' : ''}>Delete</button></div>`).join('')}
+    <p class="settings-copy">Renaming moves every habit in the section.</p>
+  </div>
+  <div class="dialog-foot"><button type="button" class="soft-button" data-close="task-dialog">Done</button></div>`;
+  if (!d.open) d.showModal();
 }
 
 function heatDays() { const end = new Date(); const start = new Date(end); start.setDate(start.getDate() - 83); return Array.from({ length: 84 }, (_, i) => { const d = new Date(start); d.setDate(d.getDate() + i); return isoDate(d); }); }
@@ -640,20 +850,29 @@ function externalOn(iso) {
   state.externalCalendars.forEach((cal) => (cal.events || []).forEach((e) => { if ((e.start || '').slice(0, 10) === iso) out.push({ ...e, color: cal.color, calName: cal.name }); }));
   return out;
 }
-function calPeriodLabel() {
+const effCalView = () => (window.innerWidth <= 820 ? (ui.calViewMobile || 'list') : ui.calendarView);
+const CAL_MOBILE_VIEWS = [['list', 'List'], ['year', 'Year'], ['month', 'Month'], ['week', 'Week'], ['3day', '3 Day'], ['day', 'Day']];
+function fmtTime12(t) { if (!t) return ''; const [h, m] = String(t).split(':').map(Number); if (state.settings?.timeFormat === '24h') return `${String(h || 0).padStart(2, '0')}:${String(m || 0).padStart(2, '0')}`; const suffix = h >= 12 ? 'PM' : 'AM'; return `${h % 12 || 12}:${String(m || 0).padStart(2, '0')} ${suffix}`; }
+function calPeriodLabelFor(view) {
   const d = parseDay(ui.calendarDate);
-  switch (ui.calendarView) {
+  switch (view) {
     case 'year': return String(ui.calendarYear);
     case 'month': return `${monthName(ui.calendarYear, ui.calendarMonth)} ${ui.calendarYear}`;
     case 'day': return d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+    case '3day': return '3 days';
     case 'multiday': return '3 days';
     case 'multiweek': return '2 weeks';
+    case 'list': return monthName(d.getFullYear(), d.getMonth());
     default: { const s = startOfWeek(ui.calendarDate); const e = new Date(s); e.setDate(e.getDate() + 6); return `${fmtDay(isoDate(s))} – ${fmtDay(isoDate(e))}`; }
   }
 }
+function calPeriodLabel() { return calPeriodLabelFor(ui.calendarView); }
 
 function calendarPage() {
-  const isTimeGrid = ['week', 'day', 'multiday'].includes(ui.calendarView);
+  const view = effCalView();
+  const isMobile = window.innerWidth <= 820;
+  const tgView = view === '3day' ? 'multiday' : view;
+  const isTimeGrid = ['week', 'day', 'multiday'].includes(tgView);
   const heading = `<header class="page-head cal-head">
     <div class="page-head-main cal-title"><span class="cal-title-icon">${ic('calendar', 20)}</span><h1 class="page-title">${esc(calPeriodLabel())}</h1></div>
     <div class="page-actions">
@@ -665,23 +884,111 @@ function calendarPage() {
       <button class="subtle-icon" data-action="cal-more" title="More">${ic('more', 16)}</button>
     </div></header>
     <div class="cal-menu ${ui.calMenu ? 'open' : ''}">${CAL_VIEWS.map(([v, l]) => `<button class="${ui.calendarView === v ? 'active' : ''}" data-action="cal-view" data-value="${v}">${l}</button>`).join('')}</div>
-    <div class="cal-more-menu ${ui.moreMenu ? 'open' : ''}">
+    <div class="cal-more-menu ${ui.moreMenu || ui.calFilterOpen ? 'open' : ''}">
       <div class="cal-more-label">Lists</div>
       ${state.lists.map((l) => `<label class="cal-more-item"><input type="checkbox" data-action="cal-visibility" data-name="${esc(l.name)}" ${ui.calendarHidden.has(l.name) ? '' : 'checked'}><span class="project-dot" style="background:${esc(l.color)}"></span>${esc(l.name)}</label>`).join('')}
       <button class="cal-more-item" data-action="arrange">${ic('sliders', 15)} Arrange undated</button>
       <button class="cal-more-item" data-action="cal-subscribe">${ic('link', 15)} External calendars</button>
     </div>`;
 
+  const mobileHead = isMobile ? `<div class="cal-mobile-head">
+      <span class="cal-m-title">${esc(calPeriodLabelFor(view))}</span>
+      <span class="topbar-spacer"></span>
+      ${view === 'list' ? `<button class="icon-button" data-action="cal-list-mode" aria-label="Toggle grouped or timeline layout">${ic(state.settings.calendarMobileListMode === 'grouped' ? 'timeline' : 'list', 20)}</button>` : ''}
+      ${view === 'week' ? `<button class="icon-button" data-action="cal-week-layout" aria-label="Toggle week layout">${ic(ui.weekLayout === 'blocks' ? 'grid' : 'timeline', 20)}</button>` : ''}
+      ${['list', 'day', 'month'].includes(view) ? `<button class="icon-button" data-action="cal-today" aria-label="Go to today">${ic('sun', 20)}</button>` : ''}
+      <button class="icon-button ${ui.calSwitcher ? 'active' : ''}" data-action="cal-switcher" aria-label="Calendar view">${ic('grid', 20)}</button>
+      <button class="icon-button ${ui.calOverflow ? 'active' : ''}" data-action="cal-overflow" aria-label="More options">${ic('moreV', 20)}</button>
+      ${ui.calSwitcher ? calSwitcherPop(view) : ''}
+      ${ui.calOverflow ? calOverflowPop() : ''}
+    </div>` : '';
+
   let body;
-  if (ui.calendarView === 'year') body = yearView();
-  else if (ui.calendarView === 'month') body = monthView();
-  else if (ui.calendarView === 'agenda') body = agendaView();
-  else if (ui.calendarView === 'multiweek') body = multiWeekView();
-  else if (isTimeGrid) body = timeGridView();
+  if (view === 'year') body = yearView();
+  else if (view === 'month') body = monthView();
+  else if (view === 'list') body = calListView();
+  else if (view === 'week' && ui.weekLayout === 'grid') body = weekGridView();
+  else if (view === 'agenda') body = agendaView();
+  else if (view === 'multiweek') body = multiWeekView();
+  else if (isTimeGrid) body = timeGridView(tgView);
   else body = monthView();
 
+  const calSelectBar = ui.calSelect ? `<div class="select-bar cal-select-bar"><span class="select-count">${ui.sel.size} selected</span><button class="soft-button" data-action="sel-done">${ic('check', 14)} Done</button><button class="soft-button danger-text" data-action="sel-delete">${ic('trash', 14)} Delete</button><button class="soft-button" data-action="cal-select-toggle">Cancel</button></div>` : '';
   const pill = `<div class="cal-pill">${CAL_VIEWS.map(([v, l]) => `<button class="${ui.calendarView === v ? 'active' : ''}" data-action="cal-view" data-value="${v}">${l}</button>`).join('')}</div>`;
-  return `${heading}<div class="cal-body">${body}</div>${pill}${ui.arrangeOpen ? arrangeDrawer() : ''}`;
+  return `${heading}${mobileHead}<div class="cal-body">${body}</div>${calSelectBar}${pill}${ui.arrangeOpen ? arrangeDrawer() : ''}`;
+}
+
+function calSwitcherPop(view) {
+  const icons = { list: 'list', year: 'calendar', month: 'grid', week: 'timeline', '3day': 'calendar', day: 'clock' };
+  return `<div class="sheet-backdrop clear" data-action="cal-switcher-close"></div>
+  <div class="menu-pop" role="menu" aria-label="Calendar views">
+    ${CAL_MOBILE_VIEWS.map(([v, l]) => `<button class="menu-pop-row ${view === v ? 'active' : ''}" data-action="cal-view-mobile" data-value="${v}">${ic(icons[v] || 'calendar', 18)}<span>${l}</span>${view === v ? `<span class="qa-check">${ic('check', 16)}</span>` : ''}</button>`).join('')}
+  </div>`;
+}
+function calOverflowPop() {
+  const row = (action, icon, label) => `<button class="menu-pop-row" data-action="${action}">${ic(icon, 18)}<span>${label}</span></button>`;
+  return `<div class="sheet-backdrop clear" data-action="cal-overflow-close"></div>
+  <div class="menu-pop" role="menu" aria-label="Calendar options">
+    ${row('cal-filter-range', 'filter', 'Filter view range')}
+    ${row('cal-options', 'sliders', 'View options')}
+    ${row('arrange', 'sort', 'Arrange tasks')}
+    ${row('cal-select-toggle', 'check', ui.calSelect ? 'Stop selecting' : 'Select')}
+    <div class="menu-pop-sep"></div>
+    ${row('ics', 'download', 'Share')}
+  </div>`;
+}
+function calOptionsDialog() {
+  const d = $('#task-dialog');
+  const row = (key, label) => { const on = state.settings[key] !== false; return `<div class="manage-row"><span class="manage-name">${label}</span><button type="button" class="soft-button ${on ? 'selected' : ''}" data-action="cal-opt-toggle" data-value="${key}" aria-pressed="${on}">${on ? 'On' : 'Off'}</button></div>`; };
+  d.innerHTML = `<div class="dialog-head"><h2>Calendar options</h2><button type="button" class="icon-button" data-close="task-dialog">${ic('close', 17)}</button></div>
+  <div class="dialog-body">${row('calendarShowCompleted', 'Show completed tasks')}${row('calendarShowHabits', 'Show habits in list view')}<p class="settings-copy">Weeks start on Sunday. List visibility lives under Filter view range.</p></div>
+  <div class="dialog-foot"><button type="button" class="soft-button" data-close="task-dialog">Done</button></div>`;
+  if (!d.open) d.showModal();
+}
+function calWeekStrip() {
+  const s = startOfWeek(ui.calendarDate);
+  const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(s); d.setDate(d.getDate() + i); return d; });
+  return `<div class="cal-strip">
+    <button class="icon-button" data-action="cal-strip-prev" aria-label="Previous week">${ic('left', 18)}</button>
+    ${days.map((d) => { const iso = isoDate(d); return `<button class="cal-strip-day ${iso === ui.calendarDate ? 'active' : ''} ${iso === today() ? 'today' : ''}" data-action="cal-strip-day" data-date="${iso}"><span>${d.toLocaleDateString(undefined, { weekday: 'narrow' })}</span><b>${d.getDate()}</b></button>`; }).join('')}
+    <button class="icon-button" data-action="cal-strip-next" aria-label="Next week">${ic('right', 18)}</button>
+  </div>`;
+}
+function calListView() {
+  const iso = ui.calendarDate;
+  const mode = state.settings.calendarMobileListMode === 'timeline' ? 'timeline' : 'grouped';
+  const showHabits = state.settings.calendarShowHabits !== false && state.settings.habitSettings?.showInToday !== false;
+  let items = tasksOn(iso);
+  if (state.settings.calendarShowCompleted === false) items = items.filter((t) => !t.done);
+  const ext = externalOn(iso);
+  const selAttr = (t) => (ui.calSelect ? `data-action="cal-sel-toggle" data-id="${esc(t.id)}"` : `data-action="select" data-id="${esc(t.id)}"`);
+  const selCls = (t) => (ui.calSelect && ui.sel.has(t.id) ? ' selected' : '');
+  const habitRow = (h) => `<div class="cal-row${h.log?.[iso] ? ' done' : ''}"><button class="cal-row-check ${h.log?.[iso] ? 'on' : ''}" data-action="habit" data-id="${esc(h.id)}" data-date="${iso}" aria-label="Toggle habit check-in">${h.log?.[iso] ? ic('check', 13) : ''}</button><span class="cal-row-title">${esc(h.name)}</span><span class="cal-row-meta">${h.log?.[iso] ? 'Done' : 'Due'}</span></div>`;
+  const taskRowCal = (t) => `<div class="cal-row${t.done ? ' done' : ''}${selCls(t)}"><button class="cal-row-check ${t.done ? 'on' : ''}" data-action="toggle" data-id="${esc(t.id)}" aria-label="Toggle done">${t.done ? ic('check', 13) : ''}</button><button class="cal-row-main" ${selAttr(t)}><span class="cal-row-title">${esc(t.title)}</span>${t.time ? `<span class="cal-row-time">${esc(fmtTime12(t.time))}</span>` : ''}</button></div>`;
+  let body;
+  if (mode === 'grouped') {
+    const groups = new Map();
+    items.forEach((t) => { if (!groups.has(t.list)) groups.set(t.list, []); groups.get(t.list).push(t); });
+    const habitCard = showHabits && state.habits.length ? `<section class="cal-card"><div class="cal-card-head"><span>Habits</span><span class="cal-card-badge">${esc(label(iso))}</span></div>${state.habits.map(habitRow).join('')}</section>` : '';
+    const groupCards = [...groups.entries()].map(([name, list]) => `<section class="cal-card"><div class="cal-card-head"><span class="project-dot" style="background:${esc(listColor(name))}"></span><span>${esc(name)}</span></div>${list.map(taskRowCal).join('')}</section>`).join('');
+    const extCard = ext.length ? `<section class="cal-card"><div class="cal-card-head"><span>External</span></div>${ext.map((e) => `<div class="cal-row"><span class="cal-row-title">${esc(e.title)}</span><span class="cal-row-meta">${esc(e.start || '')}</span></div>`).join('')}</section>` : '';
+    body = (habitCard + groupCards + extCard) || `<div class="empty-state"><strong>Nothing scheduled</strong>Tap + to add something for this day.</div>`;
+  } else {
+    const timed = items.filter((t) => t.time).sort((a, b) => a.time.localeCompare(b.time));
+    const allday = items.filter((t) => !t.time);
+    const habitRows = showHabits ? state.habits : [];
+    body = `<div class="cal-timeline">
+      ${(allday.length || habitRows.length) ? `<div class="cal-tl-allday">${habitRows.map(habitRow).join('')}${allday.map(taskRowCal).join('')}</div>` : ''}
+      ${timed.map((t) => `<div class="cal-tl-row${selCls(t)}"><span class="cal-tl-time">${esc(fmtTime12(t.time))}</span><span class="cal-tl-dot" style="background:${esc(listColor(t.list))}"></span><button class="cal-tl-card${t.done ? ' done' : ''}" style="--tint:${esc(listColor(t.list))}" ${selAttr(t)}><span class="cal-row-title">${esc(t.title)}</span>${t.duration ? `<span class="cal-row-meta">${esc(t.duration)}m</span>` : ''}</button></div>`).join('')}
+      ${(!items.length && !habitRows.length) ? `<div class="empty-state"><strong>Nothing scheduled</strong>Tap + to add something for this day.</div>` : ''}
+    </div>`;
+  }
+  return `${calWeekStrip()}<div class="cal-list-body">${body}</div>`;
+}
+function weekGridView() {
+  const s = startOfWeek(ui.calendarDate);
+  const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(s); d.setDate(d.getDate() + i); return d; });
+  return `<div class="week-grid">${days.map((d) => { const iso = isoDate(d); const items = tasksOn(iso); return `<section class="week-col"><div class="week-col-head ${iso === today() ? 'today' : ''}"><span>${d.toLocaleDateString(undefined, { weekday: 'short' })}</span><b>${d.getDate()}</b></div>${items.map((t) => `<button class="cal-chip compact" style="--tint:${esc(listColor(t.list))}" data-action="select" data-id="${esc(t.id)}"><span class="chip-title">${esc(t.title)}</span>${t.time ? `<span class="chip-time">${esc(fmtTime12(t.time))}</span>` : ''}</button>`).join('')}<button class="month-cell-add" data-action="new-task" data-date="${iso}">${ic('plus', 13)}</button></section>`; }).join('')}</div>`;
 }
 
 function yearView() {
@@ -739,9 +1046,9 @@ function multiWeekView() {
   </div>`).join('')}</div>`;
 }
 
-function timeGridView() {
-  const count = ui.calendarView === 'day' ? 1 : ui.calendarView === 'multiday' ? 3 : 7;
-  const start = ui.calendarView === 'week' ? startOfWeek(ui.calendarDate) : parseDay(ui.calendarDate);
+function timeGridView(view = ui.calendarView) {
+  const count = view === 'day' ? 1 : view === 'multiday' ? 3 : 7;
+  const start = view === 'week' ? startOfWeek(ui.calendarDate) : parseDay(ui.calendarDate);
   const dates = Array.from({ length: count }, (_, i) => { const d = new Date(start); d.setDate(d.getDate() + i); return d; });
   const hours = Array.from({ length: 24 - DAY_START_BAND }, (_, i) => i + DAY_START_BAND);
   const cols = `grid-template-columns:56px repeat(${count},minmax(0,1fr))`;
@@ -805,10 +1112,60 @@ function countdownText(c) {
 }
 function nextCountdownMode(c) { return { days: 'weeks', weeks: 'months', months: 'days' }[ui.countdownFormat[c.id] || c.display || 'days']; }
 
+/* Mobile Countdown/Matrix/Settings (Phase 5). Desktop pages below stay untouched. */
+function countdownCardMobile(c) {
+  const t = countdownText(c);
+  const mode = ui.countdownFormat[c.id] || c.display || 'days';
+  const unitLabel = mode === 'days' && t.unit ? (t.unit === 'day' ? 'Day Left' : t.unit === 'days ago' ? 'Days Ago' : 'Days Left') : (t.unit || mode);
+  return `<article class="countdown-mcard${c.image ? ' has-photo' : ''}" data-action="countdown-cycle" data-id="${esc(c.id)}" title="Tap to change the format">
+    <span class="countdown-micon">${c.image ? `<img src="${esc(c.image)}" alt="">` : ic('clock', 19)}</span>
+    <span class="countdown-mmain"><strong>${esc(c.name)}</strong><small>${fmtDay(c.date, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</small></span>
+    <span class="countdown-mval"><strong>${esc(t.value)}</strong><small>${esc(unitLabel)}</small></span>
+    <button class="icon-button countdown-edit" data-action="edit-countdown" data-id="${esc(c.id)}" aria-label="Edit ${esc(c.name)}">${ic('edit', 17)}</button>
+  </article>`;
+}
+function countdownMenuPop() {
+  if (!ui.countdownMenu) return '';
+  const grouped = !!state.settings.countdownShowGroup;
+  return `<div class="menu-pop" role="menu" aria-label="Countdown options">
+    <button class="menu-pop-row" data-action="countdown-group-toggle">${ic('grid', 18)}<span>Show Group</span>${grouped ? `<span class="qa-check">${ic('check', 16)}</span>` : ''}</button>
+    <button class="menu-pop-row" data-action="countdown-archived-open">${ic('clock', 18)}<span>Archived</span></button>
+  </div>`;
+}
+function countdownsPageMobile() {
+  const active = state.countdowns.filter((c) => !c.archivedAt);
+  const upcomingSorted = active.filter((c) => c.date >= today()).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const pastSorted = active.filter((c) => c.date < today()).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const sorted = [...upcomingSorted, ...pastSorted];
+  let body = '';
+  if (state.settings.countdownShowGroup) {
+    body = (upcomingSorted.length ? `<div class="countdown-group-label">Upcoming</div>${upcomingSorted.map(countdownCardMobile).join('')}` : '')
+      + (pastSorted.length ? `<div class="countdown-group-label">Past</div>${pastSorted.map(countdownCardMobile).join('')}` : '');
+  } else {
+    body = sorted.map(countdownCardMobile).join('');
+  }
+  return `<div class="mob-head">
+      <span class="mob-head-title">Countdown</span>
+      <span class="topbar-spacer"></span>
+      <button class="icon-button ${ui.countdownMenu ? 'active' : ''}" data-action="countdown-menu" aria-label="More options">${ic('moreV', 20)}</button>
+    </div>${countdownMenuPop()}
+    ${body || '<div class="empty-state"><strong>No countdowns yet</strong>Add a date you want to keep in sight.</div>'}`;
+}
+function countdownArchivedDialog() {
+  const d = $('#task-dialog');
+  const list = state.countdowns.filter((c) => c.archivedAt).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  d.innerHTML = `<div id="countdown-archived-wrap"><div class="dialog-head"><h2>Archived countdowns</h2><button type="button" class="icon-button" data-close="task-dialog">${ic('close', 17)}</button></div>
+  <div class="dialog-body">
+    ${list.length ? list.map((c) => `<div class="target-row"><span class="habit-micon">${ic('clock', 17)}</span><span class="habit-set-main"><span class="manage-name">${esc(c.name)}</span><small>${fmtDay(c.date, { month: 'short', day: 'numeric', year: 'numeric' })}</small></span><button type="button" class="soft-button" data-action="countdown-restore" data-id="${esc(c.id)}">Restore</button><button type="button" class="soft-button danger-text" data-action="delete-countdown" data-id="${esc(c.id)}">Delete</button></div>`).join('') : '<div class="empty-state"><strong>Nothing archived</strong>Archived countdowns rest here.</div>'}
+  </div>
+  <div class="dialog-foot"><button type="button" class="soft-button" data-close="task-dialog">Done</button></div></div>`;
+  if (!d.open) d.showModal();
+}
 function countdownsPage() {
+  if (window.innerWidth <= 820) return countdownsPageMobile();
   return `<header class="page-head"><div class="page-head-main"><h1 class="page-title">Countdowns</h1><div class="page-subtitle">Keep the important dates in view.</div></div>
     <div class="page-actions"><button class="primary-button" data-action="new-countdown">${ic('plus', 15)} Add countdown</button></div></header>
-    <div class="countdown-grid">${state.countdowns.map((c) => {
+    <div class="countdown-grid">${state.countdowns.filter((c) => !c.archivedAt).map((c) => {
     const t = countdownText(c);
     const mode = ui.countdownFormat[c.id] || c.display || 'days';
     return `<article class="countdown-card ${c.image ? 'has-photo' : ''}" ${c.image ? `style="--photo:url('${esc(c.image)}')"` : ''} data-action="countdown-cycle" data-id="${esc(c.id)}" title="Click to change the format">
@@ -828,7 +1185,58 @@ const QUADRANTS = [
   ['Urgent & Unimportant', 'delegate'],
   ['Not Urgent & Unimportant', 'later']
 ];
+function matrixMenuPop() {
+  if (!ui.matrixMenu) return '';
+  const showDone = !!state.settings.matrixShowCompleted;
+  const row = (action, icon, labelTxt, checked = false) => `<button class="menu-pop-row" data-action="${action}">${ic(icon, 18)}<span>${labelTxt}</span>${checked ? `<span class="qa-check">${ic('check', 16)}</span>` : ''}</button>`;
+  return `<div class="menu-pop" role="menu" aria-label="Matrix options">
+    ${row('matrix-edit', 'edit', 'Edit')}
+    ${row('matrix-manage', 'sliders', 'Manage View')}
+    ${row('matrix-show-completed', 'check', 'Show Completed', showDone)}
+  </div>`;
+}
+function matrixEditDialog() {
+  const d = $('#task-dialog');
+  const labels = state.settings.matrixLabels && state.settings.matrixLabels.length === 4 ? state.settings.matrixLabels : QUADRANTS.map((q) => q[0]);
+  d.innerHTML = `<div class="dialog-head"><h2>Edit quadrants</h2><button type="button" class="icon-button" data-close="task-dialog">${ic('close', 17)}</button></div>
+  <div class="dialog-body">
+    ${[0, 1, 2, 3].map((i) => `<div class="field"><label for="matrix-q${i}">Quadrant ${['I', 'II', 'III', 'IV'][i]}</label><input id="matrix-q${i}" maxlength="40" value="${esc(labels[i])}"></div>`).join('')}
+  </div>
+  <div class="dialog-foot"><button type="button" class="soft-button" data-close="task-dialog">Cancel</button><button type="button" class="primary-button" data-action="matrix-labels-save">Save labels</button></div>`;
+  if (!d.open) d.showModal();
+}
+function matrixManageDialog() {
+  const d = $('#task-dialog');
+  const toggleRow = (key, labelTxt, help) => { const on = !!state.settings[key]; return `<div class="manage-row habit-set-row"><span class="habit-set-main"><span class="manage-name">${labelTxt}</span>${help ? `<small>${help}</small>` : ''}</span><button type="button" class="soft-button ${on ? 'selected' : ''}" data-action="matrix-setting-toggle" data-value="${key}" aria-pressed="${on}">${on ? 'On' : 'Off'}</button></div>`; };
+  d.innerHTML = `<div id="matrix-manage-wrap"><div class="dialog-head"><h2>Manage View</h2><button type="button" class="icon-button" data-close="task-dialog">${ic('close', 17)}</button></div>
+  <div class="dialog-body">
+    ${toggleRow('matrixShowCompleted', 'Show Completed', 'Include finished tasks in their quadrants')}
+    ${toggleRow('matrixCompact', 'Compact quadrants', 'Smaller headers so more tasks fit')}
+    <p class="settings-copy">Renaming quadrants lives under Edit in the matrix menu.</p>
+  </div>
+  <div class="dialog-foot"><button type="button" class="soft-button" data-close="task-dialog">Done</button></div></div>`;
+  if (!d.open) d.showModal();
+}
+function matrixPageMobile() {
+  const labels = state.settings.matrixLabels && state.settings.matrixLabels.length === 4 ? state.settings.matrixLabels : QUADRANTS.map((q) => q[0]);
+  const groups = [[], [], [], []];
+  const pool = state.settings.matrixShowCompleted ? liveTasks().filter((t) => t.type !== 'note') : openTasks();
+  pool.forEach((t) => { const urgent = t.due && t.due <= today(); const important = t.priority === 'high' || t.priority === 'medium'; groups[important ? (urgent ? 0 : 1) : (urgent ? 2 : 3)].push(t); });
+  const numerals = ['I', 'II', 'III', 'IV'];
+  return `<div class="mob-head">
+      <span class="mob-head-title">Eisenhower Matrix</span>
+      <span class="topbar-spacer"></span>
+      <button class="icon-button ${ui.matrixMenu ? 'active' : ''}" data-action="matrix-menu" aria-label="More options">${ic('moreV', 20)}</button>
+    </div>${matrixMenuPop()}
+    <div class="matrix-grid matrix-mobile-grid${state.settings.matrixCompact ? ' compact' : ''}">${groups.map((items, i) => `<section class="matrix-quadrant quadrant-${QUADRANTS[i][1]}">
+      <div class="quadrant-head ${QUADRANTS[i][1]}"><span class="quadrant-index">${numerals[i]}</span><h2 class="quadrant-title">${esc(labels[i])}</h2><span class="count">${items.length}</span></div>
+      <div class="quadrant-body">${items.length ? items.map((t) => `<div class="matrix-task${t.done ? ' done' : ''}" data-id="${esc(t.id)}">
+        <button class="task-check priority-${esc(t.priority || 'none')}" data-action="toggle" data-id="${esc(t.id)}" aria-label="Complete task"><svg class="check-tick" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></button>
+        <button class="matrix-task-title" data-action="select" data-id="${esc(t.id)}">${esc(t.title)}</button>
+        <span class="matrix-task-date">${t.due ? esc(label(t.due)) : ''}</span></div>`).join('') : '<div class="matrix-empty">No Tasks</div>'}</div></section>`).join('')}</div>`;
+}
 function matrixPage() {
+  if (window.innerWidth <= 820) return matrixPageMobile();
   const groups = [[], [], [], []];
   openTasks().forEach((t) => { const urgent = t.due && t.due <= today(); const important = t.priority === 'high' || t.priority === 'medium'; groups[important ? (urgent ? 0 : 1) : (urgent ? 2 : 3)].push(t); });
   const numerals = ['I', 'II', 'III', 'IV'];
@@ -853,7 +1261,298 @@ function focusRing(seconds, total) {
     <div class="focus-ring-inner"><div class="timer" id="timer">${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}</div>
       <div class="timer-label">${state.focus.mode === 'Stopwatch' ? 'Elapsed' : 'Remaining'}</div></div></div>`;
 }
+/* Mobile Focus (Phase 4): tick dial for Stopwatch, timer presets, target dialog, stats. */
+const PRESET_ICONS = ['focus', 'check', 'flame', 'sun', 'calendar', 'habit', 'clock', 'note', 'star', 'heart', 'bulb', 'matrix', 'letter'];
+const DONUT_COLORS = ['var(--accent)', '#3f9d63', '#b66b34', '#8653a8', '#4f8fb5', '#bc5668', '#c9a24c'];
+const activePresets = () => (state.focusPresets || []).filter((p) => !p.archivedAt);
+const presetById = (id) => (state.focusPresets || []).find((p) => p.id === id) || null;
+function presetIconHTML(p, size = 18) {
+  if (!p) return ic('focus', size);
+  if (p.icon === 'letter') return `<span class="preset-letter">${esc((p.name || 'F').trim().charAt(0).toUpperCase() || 'F')}</span>`;
+  return ic(icons[p.icon] ? p.icon : 'focus', size);
+}
+function fmtDurMin(mins) {
+  const m = Math.max(0, Math.round(Number(mins) || 0));
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60), r = m % 60;
+  return r ? `${h}h ${r}m` : `${h}h`;
+}
+function fmtClock12(date) { return fmtTime12(`${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`); }
+function haltTimer() {
+  stopAmbient();
+  state.focus.running = false;
+  delete state.focus.endsAt;
+  if (ui.timer) clearInterval(ui.timer);
+  ui.timer = null;
+}
+function applyPreset(p) {
+  if (!p) return;
+  haltTimer();
+  const f = state.focus;
+  f.mode = p.mode === 'stopwatch' ? 'Stopwatch' : 'Focus';
+  f.minutes = clamp(Number(p.durationMinutes) || 25, 1, 480);
+  f.seconds = f.minutes * 60;
+  f.stopwatchSeconds = 0;
+  f.presetId = p.id;
+  f.taskId = p.linkedTaskId || null;
+  ui.focusMenu = false;
+  save(); render();
+}
+function focusTickDial(seconds) {
+  const pt = (r, deg) => { const rad = (deg * Math.PI) / 180; return [150 + r * Math.sin(rad), 150 - r * Math.cos(rad)]; };
+  let ticks = '';
+  for (let i = 0; i < 60; i++) {
+    const long = i % 5 === 0;
+    const [x1, y1] = pt(long ? 118 : 128, i * 6);
+    const [x2, y2] = pt(140, i * 6);
+    ticks += `<line class="tick${long ? ' long' : ''}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
+  }
+  const hand = (seconds % 60) * 6;
+  return `<div class="focus-ring tick-ring"><svg viewBox="0 0 300 300" aria-hidden="true">${ticks}<line id="tick-hand" class="tick-hand" x1="150" y1="150" x2="150" y2="45" transform="rotate(${hand} 150 150)"/></svg>
+    <div class="focus-ring-inner"><div class="timer" id="timer">${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}</div>
+      <div class="timer-label">Elapsed</div></div></div>`;
+}
+function focusMenuPop() {
+  if (!ui.focusMenu) return '';
+  const row = (action, icon, labelTxt) => `<button class="menu-pop-row" data-action="${action}">${ic(icon, 18)}<span>${labelTxt}</span></button>`;
+  return `<div class="menu-pop" role="menu" aria-label="Focus options">
+    ${row('focus-settings', 'sliders', 'Focus Settings')}
+    ${row('focus-add-record', 'plus', 'Add Record')}
+    ${row('focus-archived', 'clock', 'Archived')}
+  </div>`;
+}
+function focusPageMobile() {
+  const f = state.focus;
+  const sw = f.stopwatchSeconds || 0;
+  const seconds = f.mode === 'Stopwatch' ? sw : f.seconds;
+  const total = f.mode === 'Stopwatch' ? Math.max(sw, 1) : f.minutes * 60;
+  const preset = presetById(f.presetId);
+  const task = f.taskId ? getTask(f.taskId) : null;
+  const targetLabel = task?.title || preset?.name || 'Focus';
+  const chips = activePresets();
+  return `<div class="mob-head">
+      <div class="underline-tabs">
+        <button class="${f.mode !== 'Stopwatch' ? 'active' : ''}" data-action="timer-mode" data-mode="Focus">Pomo</button>
+        <button class="${f.mode === 'Stopwatch' ? 'active' : ''}" data-action="timer-mode" data-mode="Stopwatch">Stopwatch</button>
+      </div>
+      <span class="topbar-spacer"></span>
+      <button class="icon-button" data-action="focus-page" data-value="stats" aria-label="Focus statistics">${ic('chart', 20)}</button>
+      <button class="icon-button" data-action="preset-new" aria-label="Add timer">${ic('plus', 20)}</button>
+      <button class="icon-button ${ui.focusMenu ? 'active' : ''}" data-action="focus-menu" aria-label="More options">${ic('moreV', 20)}</button>
+    </div>${focusMenuPop()}
+    <div class="focus-mobile-stage">
+      <button class="focus-target-pill" data-action="focus-target"><span>${esc(targetLabel)}</span>${ic('right', 13)}</button>
+      ${chips.length ? `<div class="focus-presets">${chips.map((p) => `<button class="focus-preset-chip ${f.presetId === p.id ? 'active' : ''}" data-action="preset-apply" data-id="${esc(p.id)}">${presetIconHTML(p, 15)}<span>${esc(p.name)}</span></button>`).join('')}</div>` : ''}
+      ${f.mode === 'Stopwatch' ? focusTickDial(sw) : focusRing(seconds, total)}
+      <div class="timer-controls">
+        <button class="primary-button timer-start" data-action="timer-toggle">${f.running ? 'Pause' : 'Start'}</button>
+        <button class="soft-button" data-action="timer-reset">${f.running ? 'Stop' : 'Reset'}</button>
+      </div>
+      ${preset ? `<div class="focus-mobile-meta">${esc(preset.mode === 'stopwatch' ? 'Stopwatch timer' : `${preset.durationMinutes}m Pomo`)}</div>` : ''}
+    </div>`;
+}
+function focusRecordsRange(range, offset) {
+  const anchor = parseDay(ui.focusStatsAnchor || today());
+  let startIso = today(), endIso = today();
+  if (range === 'custom') {
+    let from = ui.focusCustomFrom || today(), to = ui.focusCustomTo || today();
+    if (from > to) [from, to] = [to, from];
+    startIso = from; endIso = to;
+  } else if (range === 'day') {
+    const d = new Date(anchor); d.setDate(d.getDate() + (offset || 0)); startIso = endIso = isoDate(d);
+  } else if (range === 'month') {
+    const end = new Date(anchor); end.setDate(end.getDate() + (offset || 0) * 30);
+    const st = new Date(end); st.setDate(st.getDate() - 29);
+    startIso = isoDate(st); endIso = isoDate(end);
+  } else {
+    const end = new Date(anchor); end.setDate(end.getDate() + (offset || 0) * 7);
+    const st = new Date(end); st.setDate(st.getDate() - 6);
+    startIso = isoDate(st); endIso = isoDate(end);
+  }
+  return { startIso, endIso };
+}
+function focusStatsPage() {
+  const f = state.focus;
+  const records = f.records || [];
+  const range = ui.focusStatsRange || 'week';
+  const offset = ui.focusStatsOffset || 0;
+  const { startIso, endIso } = focusRecordsRange(range, offset);
+  const rangeLabel = range === 'custom' ? `${fmtDay(startIso)} – ${fmtDay(endIso)}`
+    : offset === 0 ? (range === 'day' ? 'Today' : range === 'month' ? 'This Month' : 'This Week')
+    : `${fmtDay(startIso)} – ${fmtDay(endIso)}`;
+  const dayCount = (iso) => records.filter((r) => (r.at || '').slice(0, 10) === iso && r.mode !== 'Stopwatch').length;
+  const dayMins = (iso) => records.filter((r) => (r.at || '').slice(0, 10) === iso).reduce((s, r) => s + (r.minutes || 0), 0);
+  const tPomo = dayCount(today()), yPomo = dayCount(plus(-1));
+  const tMins = dayMins(today()), yMins = dayMins(plus(-1));
+  const deltaTxt = (cur, base, fmt) => { const diff = cur - base; return diff ? `${diff > 0 ? '+' : '-'}${fmt(Math.abs(diff))} vs yesterday` : 'No change vs yesterday'; };
+  const totalMins = records.reduce((s, r) => s + (r.minutes || 0), 0);
+  const recRows = [...records].sort((a, b) => String(b.at || '').localeCompare(String(a.at || ''))).slice(0, 20).map((r) => {
+    const startD = new Date(r.at);
+    const endD = new Date(startD.getTime() + (r.minutes || 0) * 60000);
+    const preset = r.presetId ? presetById(r.presetId) : null;
+    const dateStr = isNaN(startD) ? '' : startD.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    const rangeStr = isNaN(startD) ? '' : `${fmtClock12(startD)} - ${fmtClock12(endD)}`;
+    return `<div class="focus-rec-row"><span class="focus-rec-icon">${preset ? presetIconHTML(preset, 17) : ic('focus', 17)}</span><span class="focus-rec-main"><span class="cal-row-title">${esc(r.taskTitle || r.presetName || r.mode || 'Focus')}</span><small>${esc(dateStr)} · ${esc(rangeStr)}</small></span><span class="focus-rec-dur">${fmtDurMin(r.minutes)}</span></div>`;
+  }).join('');
+  const inRange = records.filter((r) => { const d = (r.at || '').slice(0, 10); return d >= startIso && d <= endIso; });
+  const groups = new Map();
+  inRange.forEach((r) => {
+    const key = r.taskTitle || r.presetName || (r.mode === 'Stopwatch' ? 'Stopwatch' : 'Focus');
+    const g = groups.get(key) || { name: key, minutes: 0, count: 0 };
+    g.minutes += r.minutes || 0; g.count++;
+    groups.set(key, g);
+  });
+  const groupList = [...groups.values()];
+  const ranked = [...groupList].sort((a, b) => (ui.focusRankSort === 'count' ? b.count - a.count || b.minutes - a.minutes : b.minutes - a.minutes || b.count - a.count));
+  const rangeMins = groupList.reduce((s, g) => s + g.minutes, 0);
+  const CIRC = 2 * Math.PI * 54;
+  let acc = 0;
+  const segs = groupList.map((g, i) => {
+    const len = rangeMins ? (g.minutes / rangeMins) * CIRC : 0;
+    const visible = Math.max(len - 1.5, 0);
+    const el = `<circle cx="70" cy="70" r="54" fill="none" stroke="${DONUT_COLORS[i % DONUT_COLORS.length]}" stroke-width="16" stroke-dasharray="${visible.toFixed(1)} ${(CIRC - visible).toFixed(1)}" stroke-dashoffset="${(-acc).toFixed(1)}" transform="rotate(-90 70 70)"/>`;
+    acc += len;
+    return el;
+  }).join('');
+  const donut = `<div class="donut-wrap"><div class="donut-box"><svg viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="54" fill="none" stroke="var(--surface-2)" stroke-width="16"/>${segs}</svg><div class="donut-center">${rangeMins ? `${fmtDurMin(rangeMins)}<small>Focus</small>` : 'No Data'}</div></div></div>`;
+  const trendOffset = ui.focusTrendOffset || 0;
+  const trendEndD = new Date(); trendEndD.setDate(trendEndD.getDate() + trendOffset * 7);
+  const trendDays = Array.from({ length: 7 }, (_, i) => { const d = new Date(trendEndD); d.setDate(d.getDate() - (6 - i)); const iso = isoDate(d); return { iso, day: d.toLocaleDateString(undefined, { weekday: 'short' }), mins: dayMins(iso) }; });
+  const trendMax = Math.max(1, ...trendDays.map((x) => x.mins));
+  const trendLabel = trendOffset === 0 ? 'This Week' : trendOffset === -1 ? 'Last Week' : `${fmtDay(trendDays[0].iso)} – ${fmtDay(trendDays[6].iso)}`;
+  const rangeBtn = (v, l) => `<button class="${range === v ? 'active' : ''}" data-action="focus-stats-range" data-value="${v}">${l}</button>`;
+  return `<div class="mob-head">
+      <button class="icon-button" data-action="focus-sub-close" aria-label="Close focus statistics">${ic('close', 20)}</button>
+      <span class="mob-head-title" style="flex:1;text-align:center">Focus Statistics</span>
+      <button class="icon-button" data-action="focus-share" aria-label="Download focus statistics">${ic('download', 19)}</button>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-value">${tPomo}</div><div class="kpi-label">Today's Pomo</div><div class="kpi-delta">${deltaTxt(tPomo, yPomo, (n) => String(n))}</div></div>
+      <div class="kpi-card"><div class="kpi-value">${fmtDurMin(tMins)}</div><div class="kpi-label">Today's Focus</div><div class="kpi-delta">${deltaTxt(tMins, yMins, fmtDurMin)}</div></div>
+      <div class="kpi-card"><div class="kpi-value">${f.sessions || 0}</div><div class="kpi-label">Total Pomo</div><div class="kpi-delta">all time</div></div>
+      <div class="kpi-card"><div class="kpi-value">${fmtDurMin(totalMins)}</div><div class="kpi-label">Total Focus Duration</div><div class="kpi-delta">${records.length} records</div></div>
+    </div>
+    <section class="cal-card">
+      <div class="focus-card-head"><strong>Focus Record</strong><button class="icon-button" data-action="focus-add-record" aria-label="Add a focus record">${ic('plus', 19)}</button></div>
+      ${recRows || '<div class="empty-state" style="padding:18px 0"><strong>No focus sessions yet</strong>Start a timer, or add a record by hand.</div>'}
+    </section>
+    <section class="cal-card">
+      <div class="focus-card-head"><strong>Details</strong><span style="display:inline-flex;align-items:center;gap:4px"><button class="subtle-icon" data-action="focus-stats-shift" data-value="-1" aria-label="Previous period">${ic('left', 15)}</button><strong style="font-size:13px">${esc(rangeLabel)}</strong><button class="subtle-icon" data-action="focus-stats-shift" data-value="1" aria-label="Next period">${ic('right', 15)}</button></span></div>
+      <div style="display:flex;justify-content:center;padding:4px 0 2px"><div class="pill-tabs">${rangeBtn('day', 'Day')}${rangeBtn('week', 'Week')}${rangeBtn('month', 'Month')}${rangeBtn('custom', 'Custom')}</div></div>
+      ${range === 'custom' ? `<div class="focus-custom-row"><input type="date" id="fs-from" value="${esc(ui.focusCustomFrom || today())}" aria-label="From date"><input type="date" id="fs-to" value="${esc(ui.focusCustomTo || today())}" aria-label="To date"></div>` : ''}
+      ${donut}
+      <div class="focus-card-head"><strong>Focus Ranking</strong><button class="soft-button" data-action="focus-rank-sort">${ui.focusRankSort === 'count' ? 'By count' : 'By time'} ${ic('chevron', 13)}</button></div>
+      ${ranked.length ? ranked.map((g, i) => `<div class="rank-row"><span class="rank-num">${i + 1}</span><span class="rank-name">${esc(g.name)}</span><span class="rank-meta">${fmtDurMin(g.minutes)} · ${g.count}×</span></div>`).join('') : '<div class="empty-state" style="padding:14px 0">None</div>'}
+    </section>
+    <section class="cal-card">
+      <div class="focus-card-head"><strong>Trends</strong><span style="display:inline-flex;align-items:center;gap:4px"><button class="subtle-icon" data-action="focus-trend-shift" data-value="-1" aria-label="Previous week">${ic('left', 15)}</button><strong style="font-size:13px">${esc(trendLabel)}</strong><button class="subtle-icon" data-action="focus-trend-shift" data-value="1" aria-label="Next week">${ic('right', 15)}</button></span></div>
+      <div class="chart-area">${trendDays.map((x, i) => `<div class="chart-col"><span class="chart-val">${x.mins ? fmtDurMin(x.mins) : ''}</span><div class="chart-bar ${i === 6 && trendOffset === 0 ? 'current' : ''}" style="height:${Math.max(x.mins ? 12 : 4, (x.mins / trendMax) * 100)}%"></div><span class="chart-day">${x.day}</span></div>`).join('')}</div>
+    </section>`;
+}
+function presetDialog(item = null, draft = {}) {
+  const d = $('#task-dialog');
+  const icon = draft.icon || item?.icon || ui.presetIcon || 'focus';
+  const mode = draft.mode || item?.mode || ui.presetMode || 'pomo';
+  ui.presetIcon = icon; ui.presetMode = mode;
+  const name = draft.name ?? item?.name ?? '';
+  const linked = draft.linkedTaskId ?? item?.linkedTaskId ?? '';
+  const mins = draft.durationMinutes ?? item?.durationMinutes ?? 25;
+  const iconCells = PRESET_ICONS.map((icn) => `<button type="button" class="preset-icon-btn ${icon === icn ? 'selected' : ''}" data-action="preset-icon" data-value="${icn}" aria-label="${icn === 'letter' ? 'Letter monogram' : icn}">${icn === 'letter' ? '<span class="preset-letter">A</span>' : ic(icn, 19)}</button>`).join('');
+  d.innerHTML = `<form id="preset-form" data-id="${esc(item?.id || '')}">
+    <div class="dialog-head"><h2>${item ? 'Edit Timer' : 'Add Timer'}</h2><button type="button" class="icon-button" data-close="task-dialog">${ic('close', 17)}</button></div>
+    <div class="dialog-body">
+      <div class="field"><label for="preset-name">Name</label><div class="preset-name-row"><input id="preset-name" name="name" maxlength="60" placeholder="Name" value="${esc(name)}"><button type="button" class="icon-button" data-action="preset-link-focus" aria-label="Link a task">${ic('link', 17)}</button></div></div>
+      <div class="field"><label for="preset-task">Link to task (optional)</label><select id="preset-task" name="linkedTaskId"><option value="">No task</option>${openTasks().slice(0, 60).map((t) => `<option value="${esc(t.id)}" ${t.id === linked ? 'selected' : ''}>${esc(t.title)}</option>`).join('')}</select></div>
+      <div class="field"><label>Icon</label>
+        <div class="preset-icon-preview">${presetIconHTML({ icon, name: name || 'Focus' }, 22)}<span>${esc(name || 'Timer')}</span></div>
+        <div class="preset-icon-grid">${iconCells}</div>
+        <input type="hidden" name="icon" value="${esc(icon)}">
+      </div>
+      <div class="field"><label>Timer mode</label>
+        <div class="preset-mode-row">
+          <button type="button" class="preset-mode ${mode === 'pomo' ? 'selected' : ''}" data-action="preset-mode" data-value="pomo">${ic('focus', 16)}<span>Pomo</span></button>
+          <button type="button" class="preset-mode ${mode === 'stopwatch' ? 'selected' : ''}" data-action="preset-mode" data-value="stopwatch">${ic('clock', 16)}<span>Stopwatch</span></button>
+        </div>
+        <input type="hidden" name="mode" value="${mode}">
+      </div>
+      <div class="field"><label for="preset-minutes">Duration</label><div class="preset-name-row"><input id="preset-minutes" type="number" name="durationMinutes" min="1" max="480" step="1" value="${Number(mins) || 25}" ${mode === 'stopwatch' ? 'disabled' : ''}><span class="preset-min-label">Minutes</span></div></div>
+    </div>
+    <div class="dialog-foot">${item ? `<button type="button" class="soft-button danger-text" data-action="preset-archive" data-id="${esc(item.id)}">Archive</button>` : ''}<button type="button" class="soft-button" data-close="task-dialog">Cancel</button><button class="primary-button">${item ? 'Save changes' : 'Save timer'}</button></div>
+  </form>`;
+  if (!d.open) d.showModal();
+  $('#preset-name', d)?.focus();
+}
+function presetDraftFromForm() {
+  const form = $('#preset-form');
+  if (!form) return {};
+  return {
+    name: form.querySelector('[name="name"]')?.value || '',
+    linkedTaskId: form.querySelector('[name="linkedTaskId"]')?.value || '',
+    icon: form.querySelector('[name="icon"]')?.value || ui.presetIcon || 'focus',
+    mode: form.querySelector('[name="mode"]')?.value || ui.presetMode || 'pomo',
+    durationMinutes: form.querySelector('[name="durationMinutes"]')?.value || 25
+  };
+}
+function focusTargetDialog() {
+  const d = $('#task-dialog');
+  const f = state.focus;
+  const check = `<span class="qa-check">${ic('check', 16)}</span>`;
+  const noneActive = !f.taskId && !f.presetId;
+  const presetRow = (p) => `<div class="target-row${f.presetId === p.id ? ' active' : ''}"><button type="button" class="target-main" data-action="preset-apply" data-id="${esc(p.id)}"><span class="habit-micon">${presetIconHTML(p, 17)}</span><span class="habit-set-main"><span class="manage-name">${esc(p.name)}</span><small>${p.mode === 'stopwatch' ? 'Stopwatch' : `${p.durationMinutes}m Pomo`}</small></span>${f.presetId === p.id ? check : ''}</button><button type="button" class="soft-button" data-action="preset-edit" data-id="${esc(p.id)}">Edit</button></div>`;
+  d.innerHTML = `<div class="dialog-head"><h2>Focus target</h2><button type="button" class="icon-button" data-close="task-dialog">${ic('close', 17)}</button></div>
+  <div class="dialog-body">
+    <button type="button" class="target-row${noneActive ? ' active' : ''}" data-action="focus-target-none"><span class="habit-micon">${ic('focus', 17)}</span><span class="habit-set-main"><span class="manage-name">No specific task</span><small>Standard timer</small></span>${noneActive ? check : ''}</button>
+    ${activePresets().length ? `<div class="settings-title" style="margin-top:14px">Timers</div>${activePresets().map(presetRow).join('')}` : ''}
+    <div class="settings-title" style="margin-top:14px">Tasks</div>
+    ${openTasks().slice(0, 60).map((t) => `<button type="button" class="target-row${f.taskId === t.id ? ' active' : ''}" data-action="focus-target-task" data-id="${esc(t.id)}"><span class="habit-micon">${ic('check', 17)}</span><span class="habit-set-main"><span class="manage-name">${esc(t.title)}</span><small>${esc(t.list || '')}</small></span>${f.taskId === t.id ? check : ''}</button>`).join('') || '<p class="settings-copy">No open tasks.</p>'}
+  </div>
+  <div class="dialog-foot"><button type="button" class="soft-button" data-close="task-dialog">Done</button></div>`;
+  if (!d.open) d.showModal();
+}
+function focusSettingsDialog() {
+  const d = $('#task-dialog');
+  const f = state.focus;
+  d.innerHTML = `<div class="dialog-head"><h2>Focus Settings</h2><button type="button" class="icon-button" data-close="task-dialog">${ic('close', 17)}</button></div>
+  <div class="dialog-body">
+    <div class="field-grid">
+      <div class="field"><label for="focus-min">Focus minutes</label><input id="focus-min" type="number" min="5" max="180" value="${f.minutes}"></div>
+      <div class="field"><label for="break-min">Short break</label><input id="break-min" type="number" min="1" max="60" value="${f.shortBreak}"></div>
+    </div>
+    <div class="field"><label for="focus-sound">Ambient sound</label><select id="focus-sound">${[['off', 'Off'], ['rain', 'Rain'], ['noise', 'Brown noise']].map(([v, l]) => `<option value="${v}" ${(f.sound || 'off') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+  </div>
+  <div class="dialog-foot"><button type="button" class="soft-button" data-close="task-dialog">Cancel</button><button type="button" class="primary-button" data-action="save-timer-settings">Save</button></div>`;
+  if (!d.open) d.showModal();
+}
+function focusAddRecordDialog() {
+  const d = $('#task-dialog');
+  const now = new Date();
+  const timeVal = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  d.innerHTML = `<div class="dialog-head"><h2>Add Record</h2><button type="button" class="icon-button" data-close="task-dialog">${ic('close', 17)}</button></div>
+  <div class="dialog-body">
+    <div class="field-grid">
+      <div class="field"><label for="manual-min">Minutes</label><input id="manual-min" type="number" min="1" max="1440" value="25"></div>
+      <div class="field"><label for="manual-date">Date</label><input id="manual-date" type="date" value="${today()}"></div>
+    </div>
+    <div class="field-grid">
+      <div class="field"><label for="manual-time">Start time</label><input id="manual-time" type="time" value="${timeVal}"></div>
+      <div class="field"><label for="manual-task">Task (optional)</label><select id="manual-task"><option value="">No specific task</option>${openTasks().slice(0, 60).map((t) => `<option value="${esc(t.id)}">${esc(t.title)}</option>`).join('')}</select></div>
+    </div>
+  </div>
+  <div class="dialog-foot"><button type="button" class="soft-button" data-close="task-dialog">Cancel</button><button type="button" class="primary-button" data-action="focus-add-record-save">Save record</button></div>`;
+  if (!d.open) d.showModal();
+}
+function focusArchivedDialog() {
+  const d = $('#task-dialog');
+  const list = (state.focusPresets || []).filter((p) => p.archivedAt);
+  d.innerHTML = `<div class="dialog-head"><h2>Archived timers</h2><button type="button" class="icon-button" data-close="task-dialog">${ic('close', 17)}</button></div>
+  <div class="dialog-body">
+    ${list.length ? list.map((p) => `<div class="target-row"><span class="habit-micon">${presetIconHTML(p, 17)}</span><span class="habit-set-main"><span class="manage-name">${esc(p.name)}</span><small>${p.mode === 'stopwatch' ? 'Stopwatch' : `${p.durationMinutes}m Pomo`}</small></span><button type="button" class="soft-button" data-action="preset-edit" data-id="${esc(p.id)}">Edit</button><button type="button" class="soft-button" data-action="preset-restore" data-id="${esc(p.id)}">Restore</button></div>`).join('') : '<div class="empty-state"><strong>Nothing archived</strong>Archived timers rest here.</div>'}
+  </div>
+  <div class="dialog-foot"><button type="button" class="soft-button" data-close="task-dialog">Done</button></div>`;
+  if (!d.open) d.showModal();
+}
 function focusPage() {
+  if (window.innerWidth <= 820) return ui.focusPage === 'stats' ? focusStatsPage() : focusPageMobile();
   const f = state.focus;
   const sw = f.stopwatchSeconds || 0;
   const seconds = f.mode === 'Stopwatch' ? sw : f.seconds;
@@ -909,13 +1608,131 @@ function statsPage() {
     </div>`;
 }
 
+/* Mobile Settings (Phase 5): grouped cards wiring into the desktop settings actions/dialogs. */
+function setRowMobile(action, icon, labelTxt, sub, attrs = '') {
+  return `<button class="habit-set-rowline" data-action="${action}" ${attrs}><span class="habit-micon">${ic(icons[icon] ? icon : 'settings', 18)}</span><span class="habit-set-main"><span class="manage-name">${labelTxt}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</span>${ic('right', 16)}</button>`;
+}
+function settingsPageMobile() {
+  const s = state.settings;
+  const tfLabel = s.timeFormat === '24h' ? '24-hour' : '12-hour';
+  const defaultListLabel = defaultListName() || 'First list';
+  return `<section class="cal-card set-account-card">
+      <button class="habit-set-rowline" data-action="open-widgets"><span class="org-avatar">D</span><span class="habit-set-main"><span class="manage-name">Daymark</span><small>${liveTasks().length} tasks · ${state.lists.length} lists · ${state.habits.length} habits</small></span>${ic('right', 16)}</button>
+    </section>
+    <section class="cal-card set-card">
+      ${setRowMobile('tab-edit-open', 'grid', 'Tab Bar', 'Choose pinned modules in the bottom bar')}
+    </section>
+    <section class="cal-card set-card">
+      ${setRowMobile('setting-appearance', 'sun', 'Appearance', `${state.appearance === 'dark' ? 'Dark' : 'Light'} · ${state.accent} accent`)}
+      ${setRowMobile('setting-datetime', 'calendar', 'Date &amp; Time', `${tfLabel} times`)}
+      ${setRowMobile('setting-sounds', 'bell', 'Sounds &amp; Notifications', `${state.focus.sound && state.focus.sound !== 'off' ? state.focus.sound : 'Ambient off'} · ${remindersEnabled() ? 'reminders on' : 'reminders off'}`)}
+      ${setRowMobile('open-widgets', 'widgets', 'Widgets', 'Android home-screen widgets')}
+      ${setRowMobile('setting-general', 'sliders', 'General', `Default list: ${defaultListLabel}`)}
+    </section>
+    <section class="cal-card set-card">
+      ${setRowMobile('setting-sync', 'link', 'Private Sync', window.DaymarkCloud?.hasPassword() ? 'Connected' : 'Local only')}
+      ${setRowMobile('setting-calendars', 'calendar', 'External Calendars', `${state.externalCalendars.length} subscribed`)}
+      ${setRowMobile('export', 'download', 'Export Backup', 'Download a JSON backup')}
+      ${setRowMobile('import', 'upload', 'Import Backup', 'Restore from a backup file')}
+      ${setRowMobile('ics', 'note', 'Export Calendar (.ics)', 'Tasks as a calendar file')}
+    </section>
+    <section class="cal-card set-card">
+      ${setRowMobile('setting-about', 'star', 'About Daymark', 'A calm local-first workspace')}
+    </section>
+    <input type="file" id="import-file" accept="application/json" hidden>`;
+}
+function appearanceDialog() {
+  const d = $('#task-dialog');
+  d.innerHTML = `<div id="appearance-dialog-wrap"><div class="dialog-head"><h2>Appearance</h2><button type="button" class="icon-button" data-close="task-dialog">${ic('close', 17)}</button></div>
+  <div class="dialog-body">
+    <div class="settings-title">Theme</div>
+    <div class="appearance-options" style="margin-bottom:16px"><button type="button" class="soft-button ${state.appearance === 'light' ? 'selected' : ''}" data-action="appearance" data-value="light">Light</button><button type="button" class="soft-button ${state.appearance === 'dark' ? 'selected' : ''}" data-action="appearance" data-value="dark">Dark</button></div>
+    <div class="settings-title">Accent color</div>
+    <div class="theme-row">${[['blue', '#465bb8'], ['plum', '#8653a8'], ['green', '#39745f'], ['amber', '#975923']].map(([n, c]) => `<button type="button" title="${n}" aria-label="${n} accent" class="theme-swatch ${state.accent === n ? 'selected' : ''}" style="background:${c}" data-action="accent" data-value="${n}"></button>`).join('')}</div>
+  </div>
+  <div class="dialog-foot"><button type="button" class="soft-button" data-close="task-dialog">Done</button></div></div>`;
+  if (!d.open) d.showModal();
+}
+function dateTimeDialog() {
+  const d = $('#task-dialog');
+  const tf = state.settings.timeFormat || '12h';
+  d.innerHTML = `<div id="datetime-dialog-wrap"><div class="dialog-head"><h2>Date &amp; Time</h2><button type="button" class="icon-button" data-close="task-dialog">${ic('close', 17)}</button></div>
+  <div class="dialog-body">
+    <div class="settings-title">Time format</div>
+    <div class="appearance-options"><button type="button" class="soft-button ${tf === '12h' ? 'selected' : ''}" data-action="time-format" data-value="12h">12-hour</button><button type="button" class="soft-button ${tf === '24h' ? 'selected' : ''}" data-action="time-format" data-value="24h">24-hour</button></div>
+    <p class="settings-copy" style="margin-top:12px">Times in lists, calendar, and focus records follow this setting.</p>
+  </div>
+  <div class="dialog-foot"><button type="button" class="soft-button" data-close="task-dialog">Done</button></div></div>`;
+  if (!d.open) d.showModal();
+}
+function soundsDialog() {
+  const d = $('#task-dialog');
+  const f = state.focus;
+  const remindersOn = 'Notification' in window && Notification.permission === 'granted' && remindersEnabled();
+  d.innerHTML = `<div class="dialog-head"><h2>Sounds &amp; Notifications</h2><button type="button" class="icon-button" data-close="task-dialog">${ic('close', 17)}</button></div>
+  <div class="dialog-body">
+    <div class="settings-title">Reminders</div>
+    <p class="settings-copy">Allow notifications for task and focus reminders.</p>
+    <button type="button" class="soft-button" data-action="notifications">${remindersOn ? 'Disable reminders' : 'Enable reminders'}</button>
+    <div class="settings-title" style="margin-top:16px">Focus timer</div>
+    <div class="field-grid">
+      <div class="field"><label for="focus-min">Focus minutes</label><input id="focus-min" type="number" min="5" max="180" value="${f.minutes}"></div>
+      <div class="field"><label for="break-min">Short break</label><input id="break-min" type="number" min="1" max="60" value="${f.shortBreak}"></div>
+    </div>
+    <div class="field"><label for="focus-sound">Ambient sound</label><select id="focus-sound">${[['off', 'Off'], ['rain', 'Rain'], ['noise', 'Brown noise']].map(([v, l]) => `<option value="${v}" ${(f.sound || 'off') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+  </div>
+  <div class="dialog-foot"><button type="button" class="soft-button" data-close="task-dialog">Cancel</button><button type="button" class="primary-button" data-action="save-timer-settings">Save timer settings</button></div>`;
+  if (!d.open) d.showModal();
+}
+function generalDialog() {
+  const d = $('#task-dialog');
+  const f = state.focus;
+  d.innerHTML = `<div class="dialog-head"><h2>General</h2><button type="button" class="icon-button" data-close="task-dialog">${ic('close', 17)}</button></div>
+  <div class="dialog-body">
+    <div class="field"><label for="general-default-list">Default list for new tasks</label><select id="general-default-list"><option value="">First list</option>${state.lists.map((l) => `<option value="${esc(l.name)}" ${state.settings.defaultList === l.name ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></div>
+    <p class="settings-copy">Quick-add on phones starts in this list unless you pick another.</p>
+    <div class="field-grid">
+      <div class="field"><label for="focus-min">Focus minutes</label><input id="focus-min" type="number" min="5" max="180" value="${f.minutes}"></div>
+      <div class="field"><label for="break-min">Short break</label><input id="break-min" type="number" min="1" max="60" value="${f.shortBreak}"></div>
+    </div>
+  </div>
+  <div class="dialog-foot"><button type="button" class="soft-button" data-close="task-dialog">Cancel</button><button type="button" class="primary-button" data-action="save-timer-settings">Save timer settings</button></div>`;
+  if (!d.open) d.showModal();
+}
+function syncDialog() {
+  const d = $('#task-dialog');
+  const connected = window.DaymarkCloud?.hasPassword();
+  const lastSync = localStorage.getItem('daymark-last-sync');
+  d.innerHTML = `<div id="sync-dialog-wrap"><form id="sync-form"><div class="dialog-head"><h2>Private Sync</h2><button type="button" class="icon-button" data-close="task-dialog">${ic('close', 17)}</button></div>
+  <div class="dialog-body">
+    <p class="settings-copy">No account or sign-in screen. Use the long private sync password configured once in Supabase SQL Editor.</p>
+    <div class="field"><label for="sync-password">Sync password</label><input id="sync-password" type="password" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="Enter your private sync password"></div>
+    <div class="settings-actions"><button class="primary-button">${connected ? 'Sync now' : 'Connect and sync'}</button><button class="soft-button" type="button" data-action="sync-disconnect">Disconnect</button><span class="greeting-chip">${connected ? 'Connected' : 'Local only'}</span></div>
+    <p class="settings-copy">${esc(lastSync ? `Last synced ${new Date(lastSync).toLocaleString()}` : 'When offline, changes remain saved on this device.')}</p>
+  </div></form></div>`;
+  if (!d.open) d.showModal();
+}
+function calendarsDialog() {
+  const d = $('#task-dialog');
+  d.innerHTML = `<div id="calendars-dialog-wrap"><div class="dialog-head"><h2>External Calendars</h2><button type="button" class="icon-button" data-close="task-dialog">${ic('close', 17)}</button></div>
+  <div class="dialog-body">
+    <p class="settings-copy">Subscribe to an .ics feed to overlay its events on your calendar.</p>
+    ${state.externalCalendars.map((c) => `<div class="external-row"><span>${esc(c.name)}</span><button type="button" class="soft-button danger-text" data-action="cal-remove" data-id="${esc(c.id)}">Remove</button></div>`).join('') || '<p class="settings-copy">No external calendars yet.</p>'}
+    <button type="button" class="soft-button" data-action="cal-subscribe">${ic('link', 14)} Add calendar</button>
+  </div>
+  <div class="dialog-foot"><button type="button" class="soft-button" data-close="task-dialog">Done</button></div></div>`;
+  if (!d.open) d.showModal();
+}
 function settingsPage() {
+  if (window.innerWidth <= 820) return settingsPageMobile();
   const connected = window.DaymarkCloud?.hasPassword();
   const lastSync = localStorage.getItem('daymark-last-sync');
   const remindersOn = 'Notification' in window && Notification.permission === 'granted' && remindersEnabled();
   return `<header class="page-head"><div class="page-head-main"><h1 class="page-title">Settings</h1><div class="page-subtitle">Make Daymark feel like yours.</div></div></header>
     <div class="day-layout">
       <section class="content-panel">
+        <div class="settings-group mobile-only-settings"><div class="settings-title">Tab Bar</div><p class="settings-copy">On phones, choose up to 4 modules to pin in the bottom bar. The rest sit under More.</p>
+          <button class="soft-button" data-action="tab-edit-open">${ic('grid', 14)} Customize tab bar</button></div>
         <div class="settings-group"><div class="settings-title">Appearance</div><p class="settings-copy">Choose light or dark surfaces independently from your accent color.</p>
           <div class="appearance-options"><button class="soft-button ${state.appearance === 'light' ? 'selected' : ''}" data-action="appearance" data-value="light">Light</button><button class="soft-button ${state.appearance === 'dark' ? 'selected' : ''}" data-action="appearance" data-value="dark">Dark</button></div></div>
         <div class="settings-group"><div class="settings-title">Accent color</div><p class="settings-copy">Used for active navigation, focus, and primary actions.</p>
@@ -981,18 +1798,28 @@ function render() {
   const showOrganizer = ui.module === 'tasks';
   const showDetail = ui.module === 'tasks' || ui.module === 'habits';
   const detailOpen = ui.module === 'tasks' ? !!ui.selected : !!ui.habitSelected;
+  const topLeft = ui.module === 'tasks'
+    ? `<button class="icon-button mobile-menu" data-action="menu" aria-label="Open navigation">${ic('menu', 22)}</button>`
+    : (ui.module === 'settings' || ui.module === 'widgets')
+      ? `<button class="icon-button" data-module="${ui.module === 'widgets' ? 'settings' : 'tasks'}" aria-label="Back">${ic('arrowLeft', 21)}</button>`
+      : '<span class="topbar-left-spacer"></span>';
+  const topTitle = ui.module === 'tasks' ? esc(viewTitle()[0]) : '';
   const shell = `<div class="app-shell ${showOrganizer ? 'with-organizer' : ''} ${showDetail ? 'with-detail' : ''} ${detailOpen ? 'detail-open' : ''}">
     ${rail()}
     ${organizer()}
     <main class="main-area">
       <header class="topbar">
-        <button class="icon-button mobile-menu" data-action="menu" aria-label="Open navigation">${ic('menu', 22)}</button>
+        ${topLeft}
+        <span class="topbar-title">${topTitle}</span>
+        <span class="topbar-spacer"></span>
         <button class="icon-button" data-action="search" aria-label="Search">${ic('search', 20)}</button>
+        ${ui.module === 'tasks' ? `<button class="icon-button" data-action="plan-day" aria-label="Plan your day">${ic('bulb', 20)}</button><button class="icon-button ${ui.tasksMenu ? 'active' : ''}" data-action="tasks-menu" aria-label="More options">${ic('moreV', 20)}</button>` : ''}
       </header>
+      ${ui.module === 'tasks' ? tasksMenuPop() : ''}
       <div class="content-wrap">${(PAGE_MAP[ui.module] || tasksPage)()}</div>
     </main>
     ${showDetail ? `<aside class="detail-column" aria-label="Detail editor">${detailPanel()}</aside>` : ''}
-  </div>${mobileNav()}${searchPalette()}`;
+  </div>${mobileNav()}${quickAddSheet()}${tabEditSheet()}${searchPalette()}`;
   $('#app').innerHTML = shell;
   const searchInput = $('#search-input');
   if (searchInput) {
@@ -1075,14 +1902,179 @@ function runSearchSelection() {
   render();
 }
 
+function tasksMenuPop() {
+  if (!ui.tasksMenu) return '';
+  const showMode = ui.view === 'list' && getList(ui.list);
+  const row = (action, icon, label) => `<button class="menu-pop-row" data-action="${action}">${ic(icon, 18)}<span>${label}</span></button>`;
+  return `<div class="sheet-backdrop clear" data-action="tasks-menu-close"></div>
+  <div class="menu-pop tasks-menu-pop" role="menu" aria-label="Tasks options">
+    ${row('plan-day', 'bulb', 'Plan your day')}
+    ${row('sort', 'sort', `Sort by ${esc(ui.sort)}`)}
+    ${row('filter-menu', 'filter', ui.filter ? 'Filter • active' : 'Filter')}
+    ${ui.selecting ? row('sel-done', 'check', 'Done selecting') : row('select-mode', 'check', 'Select')}
+    ${showMode ? `<div class="menu-pop-sep"></div><div class="menu-pop-label">View</div>
+    ${[['list', 'list', 'List'], ['board', 'board', 'Board'], ['timeline', 'timeline', 'Timeline']].map(([m, i, l]) => `<button class="menu-pop-row ${ui.listMode === m ? 'active' : ''}" data-action="list-mode" data-value="${m}">${ic(i, 18)}<span>${l}</span>${ui.listMode === m ? `<span class="qa-check">${ic('check', 16)}</span>` : ''}</button>`).join('')}` : ''}
+  </div>`;
+}
+
+const MOBILE_CANDIDATES = [
+  ['tasks', 'checkbox', 'Tasks'], ['calendar', 'calendar', 'Calendar'], ['focus', 'focus', 'Focus'],
+  ['habits', 'habit', 'Habits'], ['countdowns', 'clock', 'Countdowns'], ['matrix', 'matrix', 'Matrix'],
+  ['notes', 'note', 'Notes'], ['statistics', 'chart', 'Statistics']
+];
+const mobilePinned = () => {
+  const valid = (state.settings?.mobileBottomTabs || []).filter((m) => MOBILE_CANDIDATES.some((c) => c[0] === m));
+  return (valid.length ? valid : ['tasks', 'matrix', 'habits', 'focus']).slice(0, 4);
+};
+function fabConfig() {
+  switch (ui.module) {
+    case 'tasks': return { action: 'quick-add', label: 'Add a new task' };
+    case 'calendar': return { action: 'new-task', attrs: `data-date="${esc(ui.calendarDate)}"`, label: 'Add a new task' };
+    case 'matrix': return { action: 'quick-add', label: 'Add a new task' };
+    case 'countdowns': return { action: 'new-countdown', label: 'Add a countdown' };
+    case 'habits':
+      if (ui.habitPage === 'stats') return { action: 'habit-date-jump', icon: 'calendar', label: 'Jump to date' };
+      if (ui.habitPage === 'settings') return null;
+      return { action: 'new-habit', label: 'Add a habit' };
+    case 'focus': return null;
+    default: return null;
+  }
+}
 function mobileNav() {
-  const primary = [['tasks', 'checkbox', 'Tasks'], ['calendar', 'calendar', 'Calendar'], ['focus', 'focus', 'Focus'], ['matrix', 'matrix', 'Matrix']];
-  const overflow = [['habits', 'habit', 'Habits'], ['countdowns', 'clock', 'Countdowns'], ['notes', 'note', 'Notes'], ['statistics', 'chart', 'Statistics'], ['widgets', 'widgets', 'Widget studio'], ['settings', 'settings', 'Settings']];
+  if (ui.quickAdd || ui.module === 'settings' || ui.module === 'widgets') return '';
+  if (ui.module === 'focus' && ui.focusPage === 'stats') return '';
+  if (ui.module === 'habits' && ui.habitPage && ui.habitPage !== 'main') { const f = fabConfig(); return f ? `<button class="mobile-fab" data-action="${f.action}" ${f.attrs || ''} aria-label="${f.label}">${ic(f.icon || 'plus', 26)}</button>` : ''; }
+  const pinned = mobilePinned();
+  const byId = Object.fromEntries(MOBILE_CANDIDATES.map((c) => [c[0], c]));
+  const inMore = !pinned.includes(ui.module);
+  const fab = fabConfig();
+  const overflowMods = MOBILE_CANDIDATES.filter((c) => !pinned.includes(c[0]));
   return `<nav class="mobile-nav" aria-label="Main navigation">
-    ${primary.map(([m, i, l]) => `<button aria-label="${l}" class="${ui.module === m ? 'active' : ''}" data-module="${m}">${ic(i, 22)}<span>${l}</span></button>`).join('')}
-    <button class="mobile-more ${ui.mobileMore ? 'active' : ''}" data-action="mobile-more" aria-label="More pages">${ic('more', 22)}</button></nav>
-    <div class="mobile-overflow ${ui.mobileMore ? 'open' : ''}">${overflow.map(([m, i, l]) => `<button class="${ui.module === m ? 'active' : ''}" data-module="${m}">${ic(i, 18)}<span>${l}</span></button>`).join('')}</div>
-    <button class="mobile-fab" data-action="new-task" aria-label="Add a new task">${ic('plus', 22)}<span>New task</span></button>`;
+    ${pinned.map((m) => { const c = byId[m]; return c ? `<button aria-label="${c[2]}" title="${c[2]}" class="${ui.module === m ? 'active' : ''}" data-module="${m}">${ic(c[1], 24)}</button>` : ''; }).join('')}
+    <button class="mobile-more ${ui.mobileMore || inMore ? 'active' : ''}" data-action="mobile-more" aria-label="More">${ic('more', 24)}</button></nav>
+    ${ui.mobileMore ? `<div class="sheet-backdrop" data-action="mobile-more"></div>
+    <div class="more-sheet" role="dialog" aria-label="More">
+      <div class="more-sheet-head"><span>More</span><button class="text-button" data-action="tab-edit-open">Edit</button></div>
+      <div class="more-sheet-grid">
+        ${overflowMods.map((c) => `<button class="${ui.module === c[0] ? 'active' : ''}" data-module="${c[0]}">${ic(c[1], 24)}<span>${c[2]}</span></button>`).join('')}
+        <button class="${ui.module === 'settings' ? 'active' : ''}" data-module="settings">${ic('settings', 24)}<span>Settings</span></button>
+      </div></div>` : ''}
+    ${fab ? `<button class="mobile-fab" data-action="${fab.action}" ${fab.attrs || ''} aria-label="${fab.label}">${ic(fab.icon || 'plus', 26)}</button>` : ''}`;
+}
+
+function tabEditSheet() {
+  if (!ui.tabEdit) return '';
+  const pinned = mobilePinned();
+  return `<div class="sheet-backdrop" data-action="tab-edit-close"></div>
+  <section class="tab-edit" role="dialog" aria-label="Tab bar">
+    <div class="more-sheet-head"><span>Tab Bar</span><button class="text-button" data-action="tab-edit-close">Done</button></div>
+    <p class="tab-edit-copy">Choose up to 4 modules to pin. Everything else lives under More.</p>
+    ${MOBILE_CANDIDATES.map((c) => {
+      const i = pinned.indexOf(c[0]);
+      return `<div class="tab-edit-row">
+        <span class="tab-edit-icon">${ic(c[1], 20)}</span><span class="tab-edit-name">${c[2]}</span>
+        ${i >= 0 ? `<span class="tab-edit-badge">Slot ${i + 1}</span><button class="soft-button" data-action="tab-unpin" data-value="${c[0]}">Remove</button>` : `<button class="soft-button" data-action="tab-pin" data-value="${c[0]}" ${pinned.length >= 4 ? 'disabled' : ''}>Pin</button>`}
+      </div>`;
+    }).join('')}
+  </section>`;
+}
+
+/* Keyboard-docked quick-add sheet (mobile Tasks FAB). State lives in ui.quickAdd so
+   popovers can re-render without losing typed text. */
+const QA_PRIORITY = [['high', 'High', '#bc5668'], ['medium', 'Medium', '#b66b34'], ['low', 'Low', '#465bb8'], ['', 'None', '#39745f']];
+function openQuickAdd(preset = {}) {
+  ui.quickAdd = { title: '', description: '', due: preset.due || '', time: preset.time || '', priority: '', tags: [], list: preset.list || defaultListName() || ui.list || state.lists[0]?.name || 'Personal', sectionId: preset.sectionId || null, type: 'task', image: '' };
+  ui.qaMenu = null; ui.mobileMore = false; ui.tasksMenu = false;
+  render();
+  requestAnimationFrame(() => requestAnimationFrame(() => { const el = $('#qa-form [name="title"]'); if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(el.value.length, el.value.length); } catch {} } }));
+}
+function closeQuickAdd() { ui.quickAdd = null; ui.qaMenu = null; render(); }
+function renderQa(focusName = 'title') {
+  render();
+  const el = document.querySelector(`#qa-form [name="${focusName}"]`);
+  if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch {} }
+}
+function submitQuickAdd() {
+  const qa = ui.quickAdd;
+  if (!qa || !qa.title.trim()) return;
+  const tags = [...new Set(qa.tags || [])];
+  tags.forEach((name) => { if (!state.tags.some((t) => t.name === name)) state.tags.push({ name, color: TAG_COLORS[state.tags.length % TAG_COLORS.length] }); });
+  const isNote = qa.type === 'note';
+  state.tasks.push({ id: uid(), title: qa.title.trim(), type: qa.type || 'task', list: qa.list || state.lists[0]?.name || 'Personal', sectionId: qa.sectionId || null, tags, due: isNote ? '' : (qa.due || ''), time: isNote ? '' : (qa.time || ''), duration: 25, priority: qa.priority || '', description: qa.description || '', notes: '', image: qa.image || '', checks: [], recurrence: '', reminder: '', remindedAt: null, pinned: false, done: false, completedAt: null, deletedAt: null, order: Date.now(), createdAt: new Date().toISOString() });
+  save();
+  ui.quickAdd = null; ui.qaMenu = null;
+  render();
+  toast(isNote ? 'Note saved.' : 'Task added.');
+}
+function qaPop() {
+  const qa = ui.quickAdd, menu = ui.qaMenu;
+  if (!qa || !menu) return '';
+  if (menu === 'date') return `<div class="qa-pop">
+    <div class="qa-date-row">
+      ${[['Today', today()], ['Tomorrow', plus(1)], ['Next week', plus(7)], ['No date', '']].map(([l, v]) => `<button type="button" class="soft-button ${qa.due === v ? 'selected' : ''}" data-action="qa-date" data-value="${v}">${l}</button>`).join('')}
+    </div>
+    <div class="qa-date-row">
+      <input type="date" id="qa-due" value="${esc(qa.due)}" aria-label="Due date">
+      <input type="time" id="qa-time" value="${esc(qa.time)}" aria-label="Due time">
+    </div></div>`;
+  if (menu === 'priority') return `<div class="qa-pop">
+    ${QA_PRIORITY.map(([v, l, c]) => `<button type="button" class="qa-pop-row ${qa.priority === v ? 'active' : ''}" data-action="qa-priority" data-value="${v}"><span style="color:${c}">${ic('flag', 18)}</span><span>${l}</span>${qa.priority === v ? `<span class="qa-check">${ic('check', 16)}</span>` : ''}</button>`).join('')}
+  </div>`;
+  if (menu === 'tags') return `<div class="qa-pop">
+    <div class="qa-date-row">${state.tags.map((t) => `<button type="button" class="tag-chip ${qa.tags.includes(t.name) ? 'on' : ''}" style="--tag:${esc(t.color)}" data-action="qa-tag" data-name="${esc(t.name)}">${esc(t.name)}</button>`).join('') || '<span class="tab-edit-copy">No tags yet.</span>'}</div>
+    <input class="qa-tag-input" placeholder="New tag, then Enter" aria-label="New tag">
+  </div>`;
+  if (menu === 'list') return `<div class="qa-pop">
+    ${state.lists.map((l) => `<button type="button" class="qa-pop-row ${qa.list === l.name ? 'active' : ''}" data-action="qa-list" data-value="${esc(l.name)}"><span class="project-dot" style="background:${esc(l.color)}"></span><span>${esc(l.name)}</span>${qa.list === l.name ? `<span class="qa-check">${ic('check', 16)}</span>` : ''}</button>`).join('')}
+  </div>`;
+  if (menu === 'more') return `<div class="qa-pop">
+    <label class="qa-pop-row" for="qa-image-file">${ic('image', 18)}<span>Image</span></label>
+    <button type="button" class="qa-pop-row" data-action="qa-convert">${ic('note', 18)}<span>${qa.type === 'note' ? 'Convert to task' : 'Convert to note'}</span></button>
+    <button type="button" class="qa-pop-row" data-action="qa-fullscreen">${ic('edit', 18)}<span>Full details</span></button>
+    <button type="button" class="qa-pop-row" data-action="qa-settings">${ic('settings', 18)}<span>Settings</span></button>
+  </div>`;
+  return '';
+}
+function quickAddSheet() {
+  const qa = ui.quickAdd;
+  if (!qa) return '';
+  const prioColor = (QA_PRIORITY.find((p) => p[0] === qa.priority) || [])[2] || '';
+  const chips = [];
+  if (qa.due) chips.push(`<span class="qa-chip">${ic('calendar', 12)} ${esc(label(qa.due))}${qa.time ? ` · ${esc(qa.time)}` : ''}</span>`);
+  if (qa.priority) chips.push(`<span class="qa-chip" style="color:${prioColor}">${ic('flag', 12)} ${esc((QA_PRIORITY.find((p) => p[0] === qa.priority) || [])[1] || '')}</span>`);
+  qa.tags.forEach((t) => chips.push(`<span class="qa-chip"><span class="tag-dot" style="background:${esc(tagColor(t))}"></span>${esc(t)}</span>`));
+  if (qa.list) chips.push(`<span class="qa-chip"><span class="project-dot" style="background:${esc(listColor(qa.list))}"></span>${esc(qa.list)}</span>`);
+  if (qa.image) chips.push(`<span class="qa-chip"><img src="${esc(qa.image)}" alt=""><button type="button" class="qa-chip-x" data-action="qa-clear-image" aria-label="Remove image">${ic('close', 11)}</button></span>`);
+  if (qa.type === 'note') chips.push(`<span class="qa-chip">${ic('note', 12)} Note</span>`);
+  const tool = (value, icon, inner, on, cls = '') => `<button type="button" class="qa-tool ${on ? 'on' : ''} ${cls}" data-action="qa-menu" data-value="${value}" aria-label="${value}">${ic(icon, 20)}${inner || ''}</button>`;
+  return `<div class="qa-backdrop" data-action="qa-close"></div>
+  <form class="qa-sheet" id="qa-form" novalidate>
+    <input name="title" value="${esc(qa.title)}" placeholder="${qa.type === 'note' ? 'Note title' : 'What would you like to do?'}" autocomplete="off" aria-label="Title">
+    <textarea name="description" rows="2" placeholder="Description" aria-label="Description">${esc(qa.description)}</textarea>
+    ${chips.length ? `<div class="qa-chips">${chips.join('')}</div>` : ''}
+    <div class="qa-toolbar">
+      ${tool('date', 'calendar', qa.due ? `<span>${esc(label(qa.due))}</span>` : '', !!qa.due)}
+      <button type="button" class="qa-tool ${qa.priority ? 'on' : ''}" style="${qa.priority ? `color:${prioColor}` : ''}" data-action="qa-menu" data-value="priority" aria-label="Priority">${ic('flag', 20)}</button>
+      ${tool('tags', 'tag', qa.tags.length ? `<span>${qa.tags.length}</span>` : '', qa.tags.length > 0)}
+      ${tool('list', 'inbox', '', true)}
+      ${tool('more', 'more', '', !!ui.qaMenu)}
+      <button type="submit" class="qa-submit" ${qa.title.trim() ? '' : 'disabled'} aria-label="Add task">${ic('check', 22)}</button>
+      ${qaPop()}
+    </div>
+    <input type="file" id="qa-image-file" name="imageFile" accept="image/*" hidden>
+    <input type="hidden" name="imageData" value="${esc(qa.image)}">
+  </form>`;
+}
+
+function manageListsDialog() {
+  const d = $('#task-dialog');
+  d.innerHTML = `<div class="dialog-head"><h2>Manage lists</h2><button type="button" class="icon-button" data-close="task-dialog">${ic('close', 17)}</button></div>
+    <div class="dialog-body">
+      ${state.lists.map((l) => `<div class="manage-row"><span class="project-dot" style="background:${esc(l.color)}"></span><span class="manage-name">${esc(l.name)}</span><span class="count">${openTasks().filter((t) => t.list === l.name).length} open</span><button type="button" class="soft-button danger-text" data-action="manage-delete-list" data-name="${esc(l.name)}" ${state.lists.length <= 1 ? 'disabled' : ''}>Delete</button></div>`).join('')}
+      <p class="settings-copy">Deleting a list moves its tasks to the first remaining list.</p>
+    </div>
+    <div class="dialog-foot"><button type="button" class="soft-button" data-close="task-dialog">Done</button></div>`;
+  if (!d.open) d.showModal();
 }
 /* ------------------------------------------------------------------ 13. dialogs */
 function taskDialog(task = null, preset = {}) {
@@ -1131,7 +2123,7 @@ function customDialog(kind, item = null) {
          <div class="field"><label>Default format</label><select name="display">${['days', 'weeks', 'months'].map((x) => `<option ${(item?.display || 'days') === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
          <div class="field"><label>Photo background (optional)</label><input type="file" name="imageFile" accept="image/*"><input type="hidden" name="imageData" value="${esc(item?.image || '')}"></div>`}
     </div>
-    <div class="dialog-foot">${item && habit ? `<button type="button" class="soft-button danger-text" data-action="delete-habit" data-id="${esc(item.id)}">Delete habit</button>` : ''}<button type="button" class="soft-button" data-close="task-dialog">Cancel</button><button class="primary-button">Save</button></div>
+    <div class="dialog-foot">${item && habit ? `<button type="button" class="soft-button danger-text" data-action="delete-habit" data-id="${esc(item.id)}">Delete habit</button>` : ''}${item && !habit ? `<button type="button" class="soft-button" data-action="countdown-archive" data-id="${esc(item.id)}">Archive</button><button type="button" class="soft-button danger-text" data-action="delete-countdown" data-id="${esc(item.id)}">Delete</button>` : ''}<button type="button" class="soft-button" data-close="task-dialog">Cancel</button><button class="primary-button">Save</button></div>
   </form>`;
   d.showModal();
 }
@@ -1253,7 +2245,14 @@ document.addEventListener('click', (e) => {
   if (document.body.classList.contains('nav-open') && !e.target.closest('.organizer,.mobile-menu')) document.body.classList.remove('nav-open');
   if (e.target.closest('input, select, textarea, [contenteditable="true"]')) return;
   if (!target) return;
-  if (target.dataset.module) { ui.module = target.dataset.module; ui.selected = ui.selected && ui.module === 'tasks' ? ui.selected : ui.selected; ui.mobileMore = false; ui.query = ''; document.body.classList.remove('nav-open'); render(); return; }
+  if (ui.tasksMenu && !e.target.closest('.tasks-menu-pop') && target.dataset.action !== 'tasks-menu') { ui.tasksMenu = false; render(); }
+  if ((ui.calSwitcher || ui.calOverflow) && !e.target.closest('.menu-pop') && target.dataset.action !== 'cal-switcher' && target.dataset.action !== 'cal-overflow') { ui.calSwitcher = false; ui.calOverflow = false; render(); }
+  if (ui.focusMenu && !e.target.closest('.menu-pop') && target.dataset.action !== 'focus-menu') { ui.focusMenu = false; render(); }
+  if (ui.countdownMenu && !e.target.closest('.menu-pop') && target.dataset.action !== 'countdown-menu') { ui.countdownMenu = false; render(); }
+  if (ui.matrixMenu && !e.target.closest('.menu-pop') && target.dataset.action !== 'matrix-menu') { ui.matrixMenu = false; render(); }
+  if (ui.qaMenu && ui.quickAdd && e.target.closest('#qa-form') && !e.target.closest('.qa-pop') && target.dataset.action !== 'qa-menu') { ui.qaMenu = null; renderQa(); return; }
+  if (target.dataset.module) { ui.module = target.dataset.module; ui.countdownMenu = false; ui.matrixMenu = false;   if (ui.module === 'focus') { ui.focusPage = 'main'; ui.focusMenu = false; }
+  if (ui.module === 'habits') ui.habitPage = 'main'; ui.selected = ui.selected && ui.module === 'tasks' ? ui.selected : ui.selected; ui.mobileMore = false; ui.tasksMenu = false; ui.query = ''; document.body.classList.remove('nav-open'); render(); return; }
   if (target.dataset.view) {
     ui.module = 'tasks'; ui.view = target.dataset.view; ui.list = null; ui.tag = null;
     if (ui.view === 'list') ui.list = target.dataset.name;
@@ -1266,12 +2265,12 @@ document.addEventListener('click', (e) => {
 
   const a = target.dataset.action, id = target.dataset.id;
   switch (a) {
-    case 'menu': document.body.classList.toggle('nav-open'); return;
+    case 'menu': document.body.classList.toggle('nav-open'); ui.tasksMenu = false; return;
     case 'mobile-more': ui.mobileMore = !ui.mobileMore; render(); return;
     case 'search': openSearch(); return;
     case 'search-close': if (e.target.closest('.search-palette')) return; closeSearch(); return;
     case 'search-pick': ui.searchSel = Number(target.dataset.i) || 0; runSearchSelection(); return;
-    case 'new-task': e.preventDefault(); taskDialog(null, { due: target.dataset.date || '', sectionId: target.dataset.section || null, list: ui.list || undefined }); return;
+    case 'new-task': e.preventDefault(); if (window.innerWidth <= 820) openQuickAdd({ due: target.dataset.date || '', sectionId: target.dataset.section || null, list: ui.list || undefined }); else taskDialog(null, { due: target.dataset.date || '', sectionId: target.dataset.section || null, list: ui.list || undefined }); return;
     case 'new-note': taskDialog({ title: '', type: 'note', list: ui.list || state.lists[0]?.name, tags: [], due: '', time: '', duration: 0, priority: '', description: '', notes: '', image: '' }); return;
     case 'new-list': newListDialog(); return;
     case 'new-habit': customDialog('habit'); return;
@@ -1313,7 +2312,7 @@ document.addEventListener('click', (e) => {
     case 'a-pin': { const t = getTask(id); if (t) { t.pinned = !t.pinned; save(); $('#task-dialog').close(); render(); toast(t.pinned ? 'Pinned to the top.' : 'Unpinned.'); } return; }
     case 'a-date': { const t = getTask(id); if (t) { t.due = tasksMovedTo(target.dataset.value); t.remindedAt = null; save(); $('#task-dialog').close(); render(); toast(t.due ? `Moved to ${label(t.due)}.` : 'Due date cleared.'); } return; }
     case 'a-delete': deleteTask(id); $('#task-dialog').close(); return;
-    case 'select-mode': ui.selecting = true; ui.sel.clear(); render(); return;
+    case 'select-mode': ui.selecting = true; ui.sel.clear(); ui.tasksMenu = false; render(); return;
     case 'select-toggle': {
       const rowEl = target.closest('.task-row'); if (!id || !rowEl) return;
       ui.sel.has(id) ? ui.sel.delete(id) : ui.sel.add(id);
@@ -1321,18 +2320,18 @@ document.addEventListener('click', (e) => {
       const c = $('.select-count'); if (c) c.textContent = `${ui.sel.size} selected`;
       return;
     }
-    case 'sel-clear': ui.selecting = false; ui.sel.clear(); render(); return;
-    case 'sel-done': { const ids = [...ui.sel].filter((x) => !getTask(x)?.done); ui.selecting = false; ui.sel.clear(); ids.forEach(toggleDone); toast(`${ids.length} completed.`); return; }
-    case 'sel-delete': { const ids = [...ui.sel]; ui.selecting = false; ui.sel.clear(); ids.forEach((x) => { const t = getTask(x); if (t) t.deletedAt = new Date().toISOString(); }); save(); render(); toast(`${ids.length} moved to Trash.`); return; }
-    case 'plan-day': planDialog(); return;
+    case 'sel-clear': ui.selecting = false; ui.calSelect = false; ui.sel.clear(); render(); return;
+    case 'sel-done': { const ids = [...ui.sel].filter((x) => !getTask(x)?.done); ui.selecting = false; ui.calSelect = false; ui.sel.clear(); ids.forEach(toggleDone); toast(`${ids.length} completed.`); return; }
+    case 'sel-delete': { const ids = [...ui.sel]; ui.selecting = false; ui.calSelect = false; ui.sel.clear(); ids.forEach((x) => { const t = getTask(x); if (t) t.deletedAt = new Date().toISOString(); }); save(); render(); toast(`${ids.length} moved to Trash.`); return; }
+    case 'plan-day': ui.tasksMenu = false; planDialog(); return;
     case 'plan-toggle': toggleDone(id); planDialog(); return;
     case 'plan-move': { const t = getTask(id); if (t) { t.due = tasksMovedTo(target.dataset.value); t.remindedAt = null; save(); planDialog(); } return; }
     case 'list-mode': ui.listMode = target.dataset.value; render(); return;
-    case 'sort': ui.sort = ui.sort === 'time' ? 'priority' : ui.sort === 'priority' ? 'due' : ui.sort === 'due' ? 'manual' : 'time'; render(); toast(`Sorted by ${ui.sort}.`); return;
-    case 'filter-menu': filterDialog(); return;
+    case 'sort': ui.sort = ui.sort === 'time' ? 'priority' : ui.sort === 'priority' ? 'due' : ui.sort === 'due' ? 'manual' : 'time'; ui.tasksMenu = false; render(); toast(`Sorted by ${ui.sort}.`); return;
+    case 'filter-menu': ui.tasksMenu = false; filterDialog(); return;
     case 'filter-clear': ui.filter = null; $('#task-dialog').open && $('#task-dialog').close(); render(); return;
     case 'countdown-cycle': { const c = state.countdowns.find((x) => x.id === id); if (c) { ui.countdownFormat[id] = nextCountdownMode(c); save(false, false); render(); } return; }
-    case 'delete-countdown': state.countdowns = state.countdowns.filter((c) => c.id !== id); save(); render(); toast('Countdown removed.'); return;
+    case 'delete-countdown': { const wasArchived = !!$('#countdown-archived-wrap'); state.countdowns = state.countdowns.filter((c) => c.id !== id); save(); const dlg = $('#task-dialog'); if (dlg?.open) dlg.close(); render(); if (wasArchived) countdownArchivedDialog(); toast('Countdown removed.'); return; }
     case 'habit': { const h = state.habits.find((x) => x.id === id); if (h) { h.log = h.log || {}; h.log[target.dataset.date] = !h.log[target.dataset.date]; save(); render(); } return; }
     case 'habit-select': ui.habitSelected = ui.habitSelected === id ? null : id; render(); return;
     case 'habit-open-day': ui.calendarDate = target.dataset.date; ui.calendarView = 'day'; ui.module = 'calendar'; render(); return;
@@ -1340,26 +2339,26 @@ document.addEventListener('click', (e) => {
     case 'habit-month': { const v = Number(target.dataset.value); let m = ui.habitMonth + v, y = ui.habitYear; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } ui.habitMonth = m; ui.habitYear = y; render(); return; }
     case 'edit-habit': { const h = state.habits.find((x) => x.id === id); if (h) customDialog('habit', h); return; }
     case 'delete-habit': { state.habits = state.habits.filter((x) => x.id !== id); ui.habitSelected = null; save(); const dlg = $('#task-dialog'); if (dlg?.open) dlg.close(); render(); toast('Habit deleted.'); return; }
-    case 'cal-view': ui.calendarView = target.dataset.value; ui.calMenu = false; render(); return;
+    case 'cal-view': if (window.innerWidth <= 820) ui.calViewMobile = target.dataset.value; else ui.calendarView = target.dataset.value; ui.calMenu = false; ui.calSwitcher = false; render(); return;
     case 'cal-menu': ui.calMenu = !ui.calMenu; ui.moreMenu = false; render(); return;
     case 'cal-more': ui.moreMenu = !ui.moreMenu; ui.calMenu = false; render(); return;
     case 'cal-prev': shiftCalendar(-1); return;
     case 'cal-next': shiftCalendar(1); return;
     case 'cal-today': ui.calendarDate = today(); ui.calendarMonth = new Date().getMonth(); ui.calendarYear = new Date().getFullYear(); render(); return;
-    case 'cal-open-day': ui.calendarDate = target.dataset.date; ui.calendarView = 'day'; render(); return;
-    case 'cal-open-month': ui.calendarMonth = Number(target.dataset.value); ui.calendarView = 'month'; render(); return;
+    case 'cal-open-day': ui.calendarDate = target.dataset.date; ui.calendarView = 'day'; ui.calViewMobile = 'day'; render(); return;
+    case 'cal-open-month': ui.calendarMonth = Number(target.dataset.value); ui.calendarView = 'month'; ui.calViewMobile = 'month'; render(); return;
     case 'cal-band': ui.bandExpanded = !ui.bandExpanded; render(); return;
     case 'cal-subscribe': subscription(); return;
-    case 'cal-remove': state.externalCalendars = state.externalCalendars.filter((c) => c.id !== id); save(); render(); return;
-    case 'arrange': ui.arrangeOpen = !ui.arrangeOpen; ui.moreMenu = false; render(); return;
+    case 'cal-remove': { const wasCals = !!$('#calendars-dialog-wrap'); state.externalCalendars = state.externalCalendars.filter((c) => c.id !== id); save(); render(); if (wasCals) calendarsDialog(); return; }
+    case 'arrange': ui.arrangeOpen = !ui.arrangeOpen; ui.moreMenu = false; ui.calOverflow = false; render(); return;
     case 'timer-toggle': toggleTimer(); return;
     case 'timer-reset': stopAmbient(); state.focus.running = false; delete state.focus.endsAt; if (ui.timer) clearInterval(ui.timer); ui.timer = null; state.focus.seconds = state.focus.minutes * 60; state.focus.stopwatchSeconds = 0; save(); render(); return;
-    case 'timer-mode': stopAmbient(); state.focus.mode = target.dataset.mode; state.focus.running = false; delete state.focus.endsAt; if (ui.timer) clearInterval(ui.timer); ui.timer = null; state.focus.seconds = state.focus.minutes * 60; state.focus.stopwatchSeconds = 0; save(); render(); return;
+    case 'timer-mode': stopAmbient(); state.focus.mode = target.dataset.mode; state.focus.presetId = null; state.focus.running = false; delete state.focus.endsAt; if (ui.timer) clearInterval(ui.timer); ui.timer = null; state.focus.seconds = state.focus.minutes * 60; state.focus.stopwatchSeconds = 0; ui.focusMenu = false; save(); render(); return;
     case 'save-focus-duration': { stopAmbient(); const minutes = clamp(Number($('#focus-duration')?.value) || 25, 5, 180); state.focus.minutes = minutes; state.focus.seconds = minutes * 60; state.focus.running = false; delete state.focus.endsAt; if (ui.timer) clearInterval(ui.timer); ui.timer = null; save(); render(); return; }
-    case 'save-timer-settings': state.focus.minutes = clamp(Number($('#focus-min')?.value) || 25, 5, 180); state.focus.shortBreak = clamp(Number($('#break-min')?.value) || 5, 1, 60); if (state.focus.mode !== 'Stopwatch') state.focus.seconds = state.focus.minutes * 60; save(); render(); toast('Focus timer settings saved.'); return;
-    case 'appearance': state.appearance = target.dataset.value; save(); render(); return;
-    case 'accent': state.accent = target.dataset.value; save(); render(); return;
-    case 'sync-disconnect': window.DaymarkCloud.clearPassword(); render(); toast('Private sync disconnected on this device.'); return;
+    case 'save-timer-settings': state.focus.minutes = clamp(Number($('#focus-min')?.value) || 25, 5, 180); state.focus.shortBreak = clamp(Number($('#break-min')?.value) || 5, 1, 60); if (state.focus.mode !== 'Stopwatch') state.focus.seconds = state.focus.minutes * 60; save(); { const dlg = $('#task-dialog'); if (dlg?.open) dlg.close(); } render(); toast('Focus timer settings saved.'); return;
+    case 'appearance': state.appearance = target.dataset.value; save(); render(); if ($('#appearance-dialog-wrap')) appearanceDialog(); return;
+    case 'accent': state.accent = target.dataset.value; save(); render(); if ($('#appearance-dialog-wrap')) appearanceDialog(); return;
+    case 'sync-disconnect': window.DaymarkCloud.clearPassword(); render(); if ($('#sync-dialog-wrap')) syncDialog(); toast('Private sync disconnected on this device.'); return;
     case 'export': download(JSON.stringify(state, null, 2), 'daymark-backup.json', 'application/json'); toast('Backup downloaded.'); return;
     case 'import': $('#import-file').click(); return;
     case 'ics': exportICS(); toast('Calendar export downloaded.'); return;
@@ -1381,25 +2380,146 @@ document.addEventListener('click', (e) => {
       target.classList.toggle('on');
       return;
     }
+    case 'habit-page': ui.habitPage = target.dataset.value; render(); return;
+    case 'habit-sub-close': ui.habitPage = 'main'; render(); return;
+    case 'habit-day': ui.habitDay = target.dataset.date; render(); return;
+    case 'habit-section': { const n = target.dataset.value; ui.habitCollapsed[n] = !ui.habitCollapsed[n]; render(); return; }
+    case 'habit-stats-tab': ui.habitStatsTab = target.dataset.value; render(); return;
+    case 'habit-manage-tab': ui.habitManageTab = target.dataset.value; render(); return;
+    case 'habit-setting-toggle': { const k = target.dataset.value; state.settings.habitSettings[k] = !(state.settings.habitSettings[k] !== false); save(); render(); return; }
+    case 'habit-archive': { const h = state.habits.find((x) => x.id === id); if (h) { h.archivedAt = new Date().toISOString(); save(); render(); toast('Habit archived.'); } return; }
+    case 'habit-restore': { const h = state.habits.find((x) => x.id === id); if (h) { h.archivedAt = null; save(); render(); toast('Habit restored.'); } return; }
+    case 'habit-share': download(JSON.stringify({ exportedAt: new Date().toISOString(), habits: state.habits.map((h) => ({ name: h.name, group: h.group, totalDays: habitTotal(h), streak: habitStreak(h), archived: !!h.archivedAt })) }, null, 2), 'daymark-habits.json', 'application/json'); toast('Habit statistics downloaded.'); return;
+    case 'habit-ring': toast('Check-ins use your app sounds — no separate habit ringtone yet.'); return;
+    case 'habit-manage-sections': manageSectionsDialog(); return;
+    case 'habit-section-rename': { const old = target.dataset.name; const val = (target.closest('.manage-row')?.querySelector('input')?.value || '').trim(); if (val && val !== old) { state.habits.forEach((h) => { if ((h.group || 'Every day') === old) h.group = val; }); if (ui.habitCollapsed[old]) { ui.habitCollapsed[val] = true; delete ui.habitCollapsed[old]; } save(); } render(); manageSectionsDialog(); return; }
+    case 'habit-section-delete': { const name = target.dataset.name; const names = [...new Set(state.habits.map((h) => h.group || 'Every day'))]; const fb = names.find((n) => n !== name) || 'Every day'; state.habits.forEach((h) => { if ((h.group || 'Every day') === name) h.group = fb; }); delete ui.habitCollapsed[name]; save(); render(); manageSectionsDialog(); return; }
+    case 'habit-date-jump': ui.jumpY = null; habitJumpDialog(); return;
+    case 'habit-jump-month': { let m = ui.jumpM + Number(target.dataset.value), y = ui.jumpY; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } ui.jumpM = m; ui.jumpY = y; habitJumpDialog(); return; }
+    case 'habit-jump-day': ui.jumpSelected = target.dataset.date; habitJumpDialog(); return;
+    case 'habit-jump-cancel': $('#task-dialog').close(); return;
+    case 'habit-jump-confirm': { const sel = ui.jumpSelected || today(); ui.habitDay = sel; ui.habitRecordAnchor = sel; ui.habitWeek = Math.round((startOfWeek(sel) - startOfWeek(today())) / 604800000); $('#task-dialog').close(); render(); return; }
+    case 'habit-record-day': ui.habitDay = target.dataset.date; ui.habitPage = 'main'; render(); return;
+    case 'cal-view-mobile': ui.calViewMobile = target.dataset.value; ui.calSwitcher = false; render(); return;
+    case 'cal-switcher': ui.calSwitcher = !ui.calSwitcher; ui.calOverflow = false; render(); return;
+    case 'cal-switcher-close': ui.calSwitcher = false; render(); return;
+    case 'cal-overflow': ui.calOverflow = !ui.calOverflow; ui.calSwitcher = false; render(); return;
+    case 'cal-overflow-close': ui.calOverflow = false; render(); return;
+    case 'cal-list-mode': state.settings.calendarMobileListMode = state.settings.calendarMobileListMode === 'grouped' ? 'timeline' : 'grouped'; save(); render(); return;
+    case 'cal-week-layout': ui.weekLayout = ui.weekLayout === 'blocks' ? 'grid' : 'blocks'; render(); return;
+    case 'cal-strip-day': ui.calendarDate = target.dataset.date; render(); return;
+    case 'cal-strip-prev': { const d = parseDay(ui.calendarDate); d.setDate(d.getDate() - 7); ui.calendarDate = isoDate(d); render(); return; }
+    case 'cal-strip-next': { const d = parseDay(ui.calendarDate); d.setDate(d.getDate() + 7); ui.calendarDate = isoDate(d); render(); return; }
+    case 'cal-filter-range': ui.calOverflow = false; ui.calFilterOpen = !ui.calFilterOpen; render(); return;
+    case 'cal-options': ui.calOverflow = false; calOptionsDialog(); return;
+    case 'cal-opt-toggle': { const k = target.dataset.value; state.settings[k] = state.settings[k] === false; save(); calOptionsDialog(); return; }
+    case 'cal-select-toggle': ui.calSelect = !ui.calSelect; ui.sel.clear(); ui.calOverflow = false; render(); return;
+    case 'cal-sel-toggle': ui.sel.has(id) ? ui.sel.delete(id) : ui.sel.add(id); render(); return;
+    case 'quick-add': openQuickAdd(); return;
+    case 'qa-close': closeQuickAdd(); return;
+    case 'qa-menu': ui.qaMenu = ui.qaMenu === target.dataset.value ? null : target.dataset.value; renderQa(); return;
+    case 'qa-priority': ui.quickAdd.priority = target.dataset.value; ui.qaMenu = null; renderQa(); return;
+    case 'qa-tag': { const name = target.dataset.name, tags = ui.quickAdd.tags; ui.quickAdd.tags = tags.includes(name) ? tags.filter((x) => x !== name) : [...tags, name]; renderQa(); return; }
+    case 'qa-list': ui.quickAdd.list = target.dataset.value; ui.qaMenu = null; renderQa(); return;
+    case 'qa-date': ui.quickAdd.due = target.dataset.value; if (!target.dataset.value) ui.quickAdd.time = ''; ui.qaMenu = null; renderQa(); return;
+    case 'qa-convert': ui.quickAdd.type = ui.quickAdd.type === 'note' ? 'task' : 'note'; ui.qaMenu = null; renderQa(); return;
+    case 'qa-clear-image': ui.quickAdd.image = ''; renderQa(); return;
+    case 'qa-fullscreen': { const qa = ui.quickAdd; ui.quickAdd = null; ui.qaMenu = null; render(); taskDialog(null, { title: qa.title, type: qa.type, list: qa.list, sectionId: qa.sectionId, tags: [...qa.tags], due: qa.due, time: qa.time, priority: qa.priority, description: qa.description, image: qa.image }); return; }
+    case 'qa-settings': toast('Quick-add defaults will live in Settings soon.'); return;
+    case 'tasks-menu': ui.tasksMenu = !ui.tasksMenu; render(); return;
+    case 'tasks-menu-close': ui.tasksMenu = false; render(); return;
+    case 'tab-edit-open': ui.tabEdit = true; ui.mobileMore = false; render(); return;
+    case 'tab-edit-close': ui.tabEdit = false; render(); return;
+    case 'tab-pin': { const pinned = mobilePinned(); if (!pinned.includes(target.dataset.value) && pinned.length < 4) { state.settings.mobileBottomTabs = [...pinned, target.dataset.value]; save(); } render(); return; }
+    case 'tab-unpin': { const pinned = mobilePinned().filter((m) => m !== target.dataset.value); if (pinned.length) { state.settings.mobileBottomTabs = pinned; save(); } render(); return; }
+    case 'manage-lists': manageListsDialog(); return;
+    case 'manage-delete-list': {
+      const name = target.dataset.name;
+      if (state.lists.length <= 1) return;
+      const fallback = state.lists.find((l) => l.name !== name)?.name;
+      state.lists = state.lists.filter((l) => l.name !== name);
+      state.tasks.forEach((t) => { if (t.list === name) t.list = fallback; });
+      if (ui.list === name) { ui.list = null; ui.view = 'today'; }
+      save(); render(); manageListsDialog(); return;
+    }
+    case 'countdown-menu': ui.countdownMenu = !ui.countdownMenu; ui.matrixMenu = false; render(); return;
+    case 'countdown-group-toggle': state.settings.countdownShowGroup = !state.settings.countdownShowGroup; ui.countdownMenu = false; save(); render(); return;
+    case 'countdown-archived-open': ui.countdownMenu = false; countdownArchivedDialog(); return;
+    case 'edit-countdown': { const c = state.countdowns.find((x) => x.id === id); if (c) customDialog('countdown', c); return; }
+    case 'countdown-archive': { const c = state.countdowns.find((x) => x.id === id); if (c) { c.archivedAt = new Date().toISOString(); save(); const dlg = $('#task-dialog'); if (dlg?.open) dlg.close(); render(); toast('Countdown archived.'); } return; }
+    case 'countdown-restore': { const c = state.countdowns.find((x) => x.id === id); if (c) { c.archivedAt = null; save(); render(); countdownArchivedDialog(); toast('Countdown restored.'); } return; }
+    case 'matrix-menu': ui.matrixMenu = !ui.matrixMenu; ui.countdownMenu = false; render(); return;
+    case 'matrix-edit': ui.matrixMenu = false; matrixEditDialog(); return;
+    case 'matrix-manage': ui.matrixMenu = false; matrixManageDialog(); return;
+    case 'matrix-show-completed': state.settings.matrixShowCompleted = !state.settings.matrixShowCompleted; ui.matrixMenu = false; save(); render(); return;
+    case 'matrix-setting-toggle': { const k = target.dataset.value; state.settings[k] = !state.settings[k]; save(); render(); if ($('#matrix-manage-wrap')) matrixManageDialog(); return; }
+    case 'matrix-labels-save': { const labels = [0, 1, 2, 3].map((i) => $(`#matrix-q${i}`)?.value.trim() || QUADRANTS[i][0]); state.settings.matrixLabels = labels; save(); const dlg = $('#task-dialog'); if (dlg?.open) dlg.close(); render(); toast('Quadrant labels saved.'); return; }
+    case 'setting-appearance': appearanceDialog(); return;
+    case 'setting-datetime': dateTimeDialog(); return;
+    case 'setting-sounds': soundsDialog(); return;
+    case 'setting-general': generalDialog(); return;
+    case 'setting-sync': syncDialog(); return;
+    case 'setting-calendars': calendarsDialog(); return;
+    case 'setting-about': toast('Daymark — a calm local-first workspace.'); return;
+    case 'time-format': state.settings.timeFormat = target.dataset.value; save(); render(); if ($('#datetime-dialog-wrap')) dateTimeDialog(); return;
+    case 'focus-page': ui.focusPage = target.dataset.value || 'main'; ui.focusMenu = false; render(); return;
+    case 'focus-sub-close': ui.focusPage = 'main'; render(); return;
+    case 'focus-menu': ui.focusMenu = !ui.focusMenu; render(); return;
+    case 'focus-settings': ui.focusMenu = false; focusSettingsDialog(); return;
+    case 'focus-add-record': ui.focusMenu = false; focusAddRecordDialog(); return;
+    case 'focus-add-record-save': {
+      const mins = clamp(Math.round(Number($('#manual-min')?.value) || 0), 1, 1440);
+      const dateVal = $('#manual-date')?.value || today();
+      const timeVal = $('#manual-time')?.value || '12:00';
+      const taskIdVal = $('#manual-task')?.value || '';
+      const atDate = new Date(`${dateVal}T${timeVal}:00`);
+      state.focus.records = state.focus.records || [];
+      state.focus.records.push({ id: uid(), mode: 'Manual', minutes: mins, at: isNaN(atDate) ? new Date().toISOString() : atDate.toISOString(), taskTitle: taskIdVal ? (getTask(taskIdVal)?.title || '') : '', presetId: null, presetName: '' });
+      if (dateVal === today()) state.focus.minutesToday = (state.focus.minutesToday || 0) + mins;
+      save();
+      const dlg = $('#task-dialog'); if (dlg?.open) dlg.close();
+      render(); toast('Record added.'); return;
+    }
+    case 'focus-archived': ui.focusMenu = false; focusArchivedDialog(); return;
+    case 'focus-target': focusTargetDialog(); return;
+    case 'focus-target-none': state.focus.taskId = null; state.focus.presetId = null; save(); { const dlg = $('#task-dialog'); if (dlg?.open) dlg.close(); } render(); return;
+    case 'focus-target-task': state.focus.taskId = id; state.focus.presetId = null; save(); { const dlg = $('#task-dialog'); if (dlg?.open) dlg.close(); } render(); return;
+    case 'preset-new': ui.presetIcon = 'focus'; ui.presetMode = 'pomo'; presetDialog(); return;
+    case 'preset-edit': { const p = presetById(id); if (p) presetDialog(p); return; }
+    case 'preset-apply': { const p = presetById(id); const dlg = $('#task-dialog'); if (dlg?.open) dlg.close(); if (p) applyPreset(p); return; }
+    case 'preset-archive': { const p = presetById(id); if (p) { p.archivedAt = new Date().toISOString(); if (state.focus.presetId === p.id) state.focus.presetId = null; save(); const dlg = $('#task-dialog'); if (dlg?.open) dlg.close(); render(); toast('Timer archived.'); } return; }
+    case 'preset-restore': { const p = presetById(id); if (p) { p.archivedAt = null; save(); render(); focusArchivedDialog(); toast('Timer restored.'); } return; }
+    case 'preset-icon': { const item = presetById($('#preset-form')?.dataset.id); const draft = presetDraftFromForm(); draft.icon = target.dataset.value; presetDialog(item, draft); return; }
+    case 'preset-mode': { const item = presetById($('#preset-form')?.dataset.id); const draft = presetDraftFromForm(); draft.mode = target.dataset.value; presetDialog(item, draft); return; }
+    case 'preset-link-focus': $('#preset-task')?.focus(); return;
+    case 'focus-share': download(JSON.stringify({ exportedAt: new Date().toISOString(), records: state.focus.records || [], presets: state.focusPresets || [], sessions: state.focus.sessions || 0 }, null, 2), 'daymark-focus.json', 'application/json'); toast('Focus statistics downloaded.'); return;
+    case 'focus-stats-range': ui.focusStatsRange = target.dataset.value; ui.focusStatsOffset = 0; if (ui.focusStatsRange === 'custom' && !ui.focusCustomFrom) { ui.focusCustomFrom = today(); ui.focusCustomTo = today(); } render(); return;
+    case 'focus-stats-shift': ui.focusStatsOffset = (ui.focusStatsOffset || 0) + Number(target.dataset.value); render(); return;
+    case 'focus-rank-sort': ui.focusRankSort = ui.focusRankSort === 'count' ? 'time' : 'count'; render(); return;
+    case 'focus-trend-shift': ui.focusTrendOffset = (ui.focusTrendOffset || 0) + Number(target.dataset.value); render(); return;
     default: return;
   }
 });
 
 function shiftCalendar(dir) {
-  const step = ui.calendarView === 'year' ? 'year' : ['week', 'multiday', 'multiweek'].includes(ui.calendarView) ? 'week' : 'day';
+  const view = effCalView();
+  const tg = view === '3day' ? 'multiday' : view;
+  if (view === 'list' || view === 'day') { const d0 = parseDay(ui.calendarDate); d0.setDate(d0.getDate() + dir * (view === 'list' ? 7 : 1)); ui.calendarDate = isoDate(d0); render(); return; }
+  const step = tg === 'year' ? 'year' : ['week', 'multiday', 'multiweek'].includes(tg) ? 'week' : 'day';
   const d = parseDay(ui.calendarDate);
-  const amount = ui.calendarView === 'multiday' ? 3 : ui.calendarView === 'multiweek' ? 14 : 1;
+  const amount = tg === 'multiday' ? 3 : tg === 'multiweek' ? 14 : 1;
   if (step === 'year') { ui.calendarYear += dir; }
-  else if (step === 'week') d.setDate(d.getDate() + dir * 7 * (ui.calendarView === 'multiweek' ? 2 : 1));
+  else if (step === 'week') d.setDate(d.getDate() + dir * 7 * (tg === 'multiweek' ? 2 : 1));
   else d.setDate(d.getDate() + dir * amount);
   if (step !== 'year') ui.calendarDate = isoDate(d);
-  if (ui.calendarView === 'month') { ui.calendarMonth += dir; if (ui.calendarMonth < 0) { ui.calendarMonth = 11; ui.calendarYear--; } if (ui.calendarMonth > 11) { ui.calendarMonth = 0; ui.calendarYear++; } }
+  if (tg === 'month') { ui.calendarMonth += dir; if (ui.calendarMonth < 0) { ui.calendarMonth = 11; ui.calendarYear--; } if (ui.calendarMonth > 11) { ui.calendarMonth = 0; ui.calendarYear++; } }
   render();
 }
 
 /* Inline / dialog form submissions. */
 document.addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (e.target.id === 'qa-form') { submitQuickAdd(); return; }
   if (e.target.id === 'inline-add') {
     const title = new FormData(e.target).get('title');
     if (String(title).trim()) { newTask({ title: String(title).trim(), list: e.target.dataset.list || ui.list || undefined }); $('#inline-add input[name="title"]')?.focus(); }
@@ -1428,16 +2548,29 @@ document.addEventListener('submit', async (e) => {
     if (kind === 'habit') {
       const h = id ? state.habits.find((x) => x.id === id) : null;
       if (h) { h.name = name; h.desc = String(fd.get('desc') || ''); h.group = String(fd.get('group') || 'Every day'); }
-      else state.habits.push({ id: uid(), name, desc: String(fd.get('desc') || ''), group: String(fd.get('group') || 'Every day'), icon: 'habit', log: {} });
+      else state.habits.push({ id: uid(), name, desc: String(fd.get('desc') || ''), group: String(fd.get('group') || 'Every day'), icon: 'habit', log: {}, archivedAt: null });
     } else {
       const item = id ? state.countdowns.find((x) => x.id === id) : null;
       let image = String(fd.get('imageData') || item?.image || '');
       const file = fd.get('imageFile');
       if (!image && file?.size) image = await readImage(file, 1200);
       const values = { name, date: String(fd.get('date') || ''), display: String(fd.get('display') || 'days'), image };
-      if (item) Object.assign(item, values); else state.countdowns.push({ id: uid(), ...values });
+      if (item) Object.assign(item, values); else state.countdowns.push({ id: uid(), ...values, archivedAt: null });
     }
     save(); $('#task-dialog').close(); render(); toast(kind === 'habit' ? 'Habit saved.' : 'Countdown saved.'); return;
+  }
+  if (e.target.id === 'preset-form') {
+    const form = e.target, fd = new FormData(form), pid = form.dataset.id;
+    const existingP = pid ? presetById(pid) : null;
+    const pname = String(fd.get('name') || '').trim() || 'Focus timer';
+    const pmode = String(fd.get('mode') || 'pomo') === 'stopwatch' ? 'stopwatch' : 'pomo';
+    const pduration = clamp(Math.round(Number(fd.get('durationMinutes')) || existingP?.durationMinutes || 25), 1, 480);
+    const plinked = String(fd.get('linkedTaskId') || '') || null;
+    const picon = String(fd.get('icon') || 'focus');
+    let preset = existingP;
+    if (preset) Object.assign(preset, { name: pname, mode: pmode, durationMinutes: pduration, linkedTaskId: plinked, icon: picon });
+    else { preset = { id: uid(), name: pname, mode: pmode, durationMinutes: pduration, linkedTaskId: plinked, icon: picon, archivedAt: null }; state.focusPresets = state.focusPresets || []; state.focusPresets.push(preset); }
+    save(); $('#task-dialog').close(); applyPreset(preset); toast('Timer saved.'); return;
   }
   if (e.target.id === 'task-form') {
     const form = e.target, fd = new FormData(form), id = form.dataset.id, existing = id ? getTask(id) : null;
@@ -1467,10 +2600,15 @@ document.addEventListener('submit', async (e) => {
 
 document.addEventListener('change', async (e) => {
   const el = e.target;
+  if (el.id === 'qa-due') { if (ui.quickAdd) { ui.quickAdd.due = el.value; renderQa(); } return; }
+  if (el.id === 'qa-time') { if (ui.quickAdd) { ui.quickAdd.time = el.value; renderQa(); } return; }
   if (el.dataset.field) { updateField(el.dataset.id, el.dataset.field, el.value); if (el.dataset.field === 'list' || el.dataset.field === 'priority' || el.dataset.field === 'sectionId') render(); return; }
   if (el.dataset.action === 'edit-check') { const t = getTask(el.dataset.id), i = Number(el.dataset.index); if (t?.checks?.[i]) { if (typeof t.checks[i] === 'string') t.checks[i] = { title: t.checks[i], done: false }; t.checks[i].title = el.value.trim(); save(); } return; }
   if (el.dataset.action === 'check-item') { const t = getTask(el.dataset.id), i = Number(el.dataset.index); if (t?.checks?.[i]) { if (typeof t.checks[i] === 'string') t.checks[i] = { title: t.checks[i], done: false }; t.checks[i].done = el.checked; save(); if (ui.selected === t.id) render(); } return; }
   if (el.dataset.action === 'cal-visibility') { el.checked ? ui.calendarHidden.delete(el.dataset.name) : ui.calendarHidden.add(el.dataset.name); render(); return; }
+  if (el.id === 'general-default-list') { state.settings.defaultList = el.value || null; save(); toast('Default list saved.'); return; }
+  if (el.id === 'fs-from') { ui.focusCustomFrom = el.value || today(); render(); return; }
+  if (el.id === 'fs-to') { ui.focusCustomTo = el.value || today(); render(); return; }
   if (el.id === 'focus-task') { state.focus.taskId = el.value || null; save(); return; }
   if (el.id === 'focus-sound') { state.focus.sound = el.value; save(); if (state.focus.running) startAmbient(); return; }
   if (el.id === 'import-file' && el.files[0]) {
@@ -1483,6 +2621,7 @@ document.addEventListener('change', async (e) => {
     if (file.size > 1048576) { el.value = ''; toast('Please choose an image under 1 MB.'); return; }
     const data = await readImage(file, 1600);
     const hidden = el.form.querySelector('[name="imageData"]'); if (hidden) hidden.value = data;
+    if (el.form.id === 'qa-form' && ui.quickAdd) { ui.quickAdd.image = data; ui.qaMenu = null; renderQa(); }
     if (el.form.id === 'custom-form') { el.form.querySelector('.countdown-photo-preview')?.remove(); const img = document.createElement('img'); img.className = 'task-attachment-preview countdown-photo-preview'; img.src = data; el.form.querySelector('.dialog-body').append(img); }
   }
 });
@@ -1491,6 +2630,13 @@ document.addEventListener('change', async (e) => {
 let richSaveTimer;
 document.addEventListener('input', (e) => {
   const el = e.target;
+  if (ui.quickAdd && el.closest?.('#qa-form')) {
+    if (el.name === 'title') ui.quickAdd.title = el.value;
+    if (el.name === 'description') ui.quickAdd.description = el.value;
+    const btn = el.closest('#qa-form').querySelector('.qa-submit');
+    if (btn) btn.disabled = !ui.quickAdd.title.trim();
+    return;
+  }
   if (el.dataset.rich) {
     const t = getTask(el.dataset.id); if (!t) return;
     t[el.dataset.rich === 'title' ? 'title' : 'description'] = el.dataset.rich === 'title' ? el.innerText.trim() : el.innerHTML;
@@ -1507,6 +2653,17 @@ document.addEventListener('input', (e) => {
   if (el.classList?.contains('check-title')) { const t = getTask(el.dataset.id), i = Number(el.dataset.index); if (t?.checks?.[i]) { if (typeof t.checks[i] === 'string') t.checks[i] = { title: t.checks[i], done: false }; t.checks[i].title = el.value; clearTimeout(richSaveTimer); richSaveTimer = setTimeout(() => save(), 700); } return; }
 });
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && (ui.quickAdd || ui.tasksMenu || ui.tabEdit || ui.mobileMore || ui.calSwitcher || ui.calOverflow || ui.focusMenu || ui.countdownMenu || ui.matrixMenu)) { ui.quickAdd = null; ui.qaMenu = null; ui.tasksMenu = false; ui.tabEdit = false; ui.mobileMore = false; ui.calSwitcher = false; ui.calOverflow = false; ui.focusMenu = false; ui.countdownMenu = false; ui.matrixMenu = false; render(); return; }
+  if (e.target.classList?.contains('qa-tag-input') && e.key === 'Enter') {
+    e.preventDefault();
+    const name = e.target.value.trim();
+    if (name && ui.quickAdd) {
+      if (!state.tags.some((t) => t.name === name)) state.tags.push({ name, color: TAG_COLORS[state.tags.length % TAG_COLORS.length] });
+      if (!ui.quickAdd.tags.includes(name)) ui.quickAdd.tags.push(name);
+      save(); renderQa();
+    }
+    return;
+  }
   if (e.target.classList?.contains('tag-input') && e.key === 'Enter') { e.preventDefault(); addTagToTask(e.target.dataset.id, e.target.value.trim()); e.target.value = ''; }
   if (e.target.dataset?.rich === 'title' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
 });
@@ -1759,6 +2916,7 @@ function tick() {
   if (f.mode === 'Stopwatch') {
     f.stopwatchSeconds = (f.stopwatchSeconds || 0) + 1;
     const el = $('#timer'); if (el) el.textContent = `${String(Math.floor(f.stopwatchSeconds / 60)).padStart(2, '0')}:${String(f.stopwatchSeconds % 60).padStart(2, '0')}`;
+    const hand = $('#tick-hand'); if (hand) hand.setAttribute('transform', `rotate(${(f.stopwatchSeconds % 60) * 6} 150 150)`);
     save(false, false); return;
   }
   f.seconds = f.endsAt ? Math.max(0, Math.ceil((f.endsAt - Date.now()) / 1000)) : Math.max(0, f.seconds - 1);
@@ -1766,7 +2924,7 @@ function tick() {
     f.running = false; delete f.endsAt; stopAmbient();
     f.sessions++; f.minutesToday += f.minutes;
     f.records = f.records || [];
-    f.records.push({ id: uid(), mode: 'Focus', minutes: f.minutes, at: new Date().toISOString(), taskTitle: getTask(f.taskId)?.title || '' });
+    f.records.push({ id: uid(), mode: 'Focus', minutes: f.minutes, at: new Date().toISOString(), taskTitle: getTask(f.taskId)?.title || '', presetId: f.presetId || null, presetName: presetById(f.presetId)?.name || '' });
     if (ui.timer) clearInterval(ui.timer); ui.timer = null;
     toast('Focus session complete. Take a short break.');
     if (remindersEnabled() && 'Notification' in window && Notification.permission === 'granted') new Notification('Daymark focus', { body: 'Your focus session is complete.' });

@@ -2056,7 +2056,13 @@ function tabEditSheet() {
 
 /* Keyboard-docked quick-add sheet (mobile Tasks FAB). State lives in ui.quickAdd so
    popovers can re-render without losing typed text. */
-const QA_PRIORITY = [['high', 'High', '#bc5668'], ['medium', 'Medium', '#b66b34'], ['low', 'Low', '#465bb8'], ['', 'None', '#39745f']];
+const QA_PRIORITY = [['high', 'High', '#e4687a'], ['medium', 'Medium', '#e0a422'], ['low', 'Low', '#5a7ce8'], ['', 'None', '#33b394']];
+const QA_TEMPLATES = [
+  ['Meeting', 'medium', 30, 'Meeting'],
+  ['Study session', 'medium', 50, 'Study'],
+  ['Errand', 'low', 20, 'Errand'],
+  ['Deep work', 'high', 45, 'Focus']
+];
 function syncKeyboardOffset() {
   const vv = window.visualViewport;
   if (!vv) return;
@@ -2088,7 +2094,7 @@ function submitQuickAdd() {
   const tags = [...new Set(qa.tags || [])];
   tags.forEach((name) => { if (!state.tags.some((t) => t.name === name)) state.tags.push({ name, color: TAG_COLORS[state.tags.length % TAG_COLORS.length] }); });
   const isNote = qa.type === 'note';
-  state.tasks.push({ id: uid(), title: qa.title.trim(), type: qa.type || 'task', list: qa.list || state.lists[0]?.name || 'Personal', sectionId: qa.sectionId || null, tags, due: isNote ? '' : (qa.due || ''), time: isNote ? '' : (qa.time || ''), duration: 25, priority: qa.priority || '', description: qa.description || '', notes: '', image: qa.image || '', checks: [], recurrence: '', reminder: '', remindedAt: null, pinned: false, done: false, completedAt: null, deletedAt: null, order: Date.now(), createdAt: new Date().toISOString() });
+  state.tasks.push({ id: uid(), title: qa.title.trim(), type: qa.type || 'task', list: qa.list || state.lists[0]?.name || 'Personal', sectionId: qa.sectionId || null, tags, due: isNote ? '' : (qa.due || ''), time: isNote ? '' : (qa.time || ''), duration: qa.duration || 25, template: qa.template || '', priority: qa.priority || '', description: qa.description || '', notes: '', image: qa.image || '', checks: [], recurrence: '', reminder: '', remindedAt: null, pinned: false, done: false, completedAt: null, deletedAt: null, order: Date.now(), createdAt: new Date().toISOString() });
   save();
   ui.quickAdd = null; ui.qaMenu = null;
   render();
@@ -2117,9 +2123,13 @@ function qaPop() {
   </div>`;
   if (menu === 'more') return `<div class="qa-pop">
     <label class="qa-pop-row" for="qa-image-file">${ic('image', 18)}<span>Image</span></label>
-    <button type="button" class="qa-pop-row" data-action="qa-convert">${ic('note', 18)}<span>${qa.type === 'note' ? 'Convert to task' : 'Convert to note'}</span></button>
-    <button type="button" class="qa-pop-row" data-action="qa-fullscreen">${ic('edit', 18)}<span>Full details</span></button>
+    <button type="button" class="qa-pop-row" data-action="qa-menu" data-value="template">${ic('note', 18)}<span>Template</span></button>
+    <button type="button" class="qa-pop-row" data-action="qa-convert">${ic('note', 18)}<span>${qa.type === 'note' ? 'Convert to Task' : 'Convert to Note'}</span></button>
+    <button type="button" class="qa-pop-row" data-action="qa-fullscreen">${ic('edit', 18)}<span>Full-Screen</span></button>
     <button type="button" class="qa-pop-row" data-action="qa-settings">${ic('settings', 18)}<span>Settings</span></button>
+  </div>`;
+  if (menu === 'template') return `<div class="qa-pop">
+    ${QA_TEMPLATES.map(([name, prio, dur, tag]) => `<button type="button" class="qa-pop-row ${qa.template === name ? 'active' : ''}" data-action="qa-template" data-value="${name}"><span>${name}</span><small style="margin-left:auto;color:var(--muted)">${dur}m · #${tag}</small></button>`).join('')}
   </div>`;
   return '';
 }
@@ -2547,8 +2557,21 @@ document.addEventListener('click', (e) => {
     case 'qa-list': ui.quickAdd.list = target.dataset.value; ui.qaMenu = null; renderQa(); return;
     case 'qa-date': ui.quickAdd.due = target.dataset.value; if (!target.dataset.value) ui.quickAdd.time = ''; ui.qaMenu = null; renderQa(); return;
     case 'qa-convert': ui.quickAdd.type = ui.quickAdd.type === 'note' ? 'task' : 'note'; ui.qaMenu = null; renderQa(); return;
+    case 'qa-template': {
+      const tpl = QA_TEMPLATES.find((x) => x[0] === target.dataset.value);
+      if (tpl && ui.quickAdd) {
+        const [name, prio, dur, tag] = tpl;
+        ui.quickAdd.template = name;
+        ui.quickAdd.priority = prio;
+        ui.quickAdd.duration = dur;
+        if (!ui.quickAdd.tags.includes(tag)) ui.quickAdd.tags.push(tag);
+        if (!state.tags.some((t) => t.name === tag)) state.tags.push({ name: tag, color: TAG_COLORS[state.tags.length % TAG_COLORS.length] });
+        if (!ui.quickAdd.title.trim()) ui.quickAdd.title = name;
+      }
+      ui.qaMenu = null; renderQa(); return;
+    }
     case 'qa-clear-image': ui.quickAdd.image = ''; renderQa(); return;
-    case 'qa-fullscreen': { const qa = ui.quickAdd; ui.quickAdd = null; ui.qaMenu = null; render(); taskDialog(null, { title: qa.title, type: qa.type, list: qa.list, sectionId: qa.sectionId, tags: [...qa.tags], due: qa.due, time: qa.time, priority: qa.priority, description: qa.description, image: qa.image }); return; }
+    case 'qa-fullscreen': { const qa = ui.quickAdd; ui.quickAdd = null; ui.qaMenu = null; render(); taskDialog(null, { title: qa.title, type: qa.type, list: qa.list, sectionId: qa.sectionId, tags: [...qa.tags], due: qa.due, time: qa.time, priority: qa.priority, duration: qa.duration || 25, template: qa.template || '', description: qa.description, image: qa.image }); return; }
     case 'qa-settings': ui.quickAdd = null; ui.qaMenu = null; render(); generalDialog(); return;
     case 'tasks-menu': ui.tasksMenu = !ui.tasksMenu; render(); return;
     case 'tasks-menu-close': ui.tasksMenu = false; render(); return;

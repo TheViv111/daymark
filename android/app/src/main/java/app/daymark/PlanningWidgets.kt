@@ -65,12 +65,12 @@ object PlanningWidgets {
     }
     private fun root(context: Context) = runCatching { JSONObject(Workspace.read(context) ?: "{}") }.getOrDefault(JSONObject())
     fun actionBackground(accent: String): Int = when(accent) { "plum" -> R.drawable.widget_action_plum; "green" -> R.drawable.widget_action_green; "amber" -> R.drawable.widget_action_amber; else -> R.drawable.widget_action }
-    fun streak(log: JSONObject): Int { var day = today(); if(!log.optBoolean(day.toString())) day = day.minusDays(1); var count = 0; while(log.optBoolean(day.toString())) { count++; day = day.minusDays(1) }; return count }
+    fun streak(log: JSONObject): Int { var day = today(); if(!log.optBoolean(day.toString())) day = day.minusDays(1L); var count = 0; while(log.optBoolean(day.toString())) { count++; day = day.minusDays(1L) }; return count }
     private fun completionRate(log: JSONObject, days: Int): Int {
         var count = 0; var total = 0
         val td = today()
         for (i in 0 until days) {
-            val d = td.minusDays(i).toString()
+            val d = td.minusDays((i).toLong()).toString()
             total++
             if (log.optBoolean(d)) count++
         }
@@ -88,7 +88,7 @@ object PlanningWidgets {
     } }
     fun updateHabits(context: Context, manager: AppWidgetManager, ids: IntArray) { ids.forEach { id ->
         val data = root(context); val views = themed(context, data, R.layout.widget_habits, R.id.habits_root); val habits = data.optJSONArray("habits"); val rows = intArrayOf(R.id.habit_0, R.id.habit_1, R.id.habit_2, R.id.habit_3); var shown = 0
-        rows.forEachIndexed { i, row -> val h = habits?.optJSONObject(i); if(h == null) views.setTextViewText(row, if(i == 0) "No habits yet" else "") else { val log = h.optJSONObject("log") ?: JSONObject(); val checked = log.optBoolean(today().toString()); val s = streak(log); h.put("streak", s); views.setTextViewText(row, "${if(checked) "✓" else "○"}  ${h.optString("name")}  ·  $s day streak"); val toggle = Intent(context, HabitsWidgetProvider::class.java).setAction(HabitsWidgetProvider.ACTION_TOGGLE).putExtra("habit_id", h.optString("id")); views.setOnClickPendingIntent(row, PendingIntent.getBroadcast(context, id * 17L + i, toggle, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)); shown++ } }
+        rows.forEachIndexed { i, row -> val h = habits?.optJSONObject(i); if(h == null) views.setTextViewText(row, if(i == 0) "No habits yet" else "") else { val log = h.optJSONObject("log") ?: JSONObject(); val checked = log.optBoolean(today().toString()); val s = streak(log); h.put("streak", s); views.setTextViewText(row, "${if(checked) "✓" else "○"}  ${h.optString("name")}  ·  $s day streak"); val toggle = Intent(context, HabitsWidgetProvider::class.java).setAction(HabitsWidgetProvider.ACTION_TOGGLE).putExtra("habit_id", h.optString("id")); views.setOnClickPendingIntent(row, PendingIntent.getBroadcast(context, id * 17 + i, toggle, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)); shown++ } }
         views.setTextViewText(R.id.habits_title, "Habits · $shown"); views.setOnClickPendingIntent(R.id.habits_root, open(context, "habits", id + 8200)); manager.updateAppWidget(id, views)
     } }
     fun updateMatrix(context: Context, manager: AppWidgetManager, ids: IntArray) { ids.forEach { id ->
@@ -96,7 +96,7 @@ object PlanningWidgets {
         if(tasks != null) for(i in 0 until tasks.length()) { val t = tasks.optJSONObject(i) ?: continue; if(t.optBoolean("done")) continue; val urgent = t.optString("due").let { it.isNotBlank() && it <= td }; val important = t.optString("priority").let { it == "high" || it == "medium" }; counts[if(important) { if(urgent) 0 else 1 } else { if(urgent) 2 else 3 }]++ }
         val views = themed(context, data, R.layout.widget_matrix, R.id.matrix_root); views.setTextViewText(R.id.matrix_first, "Do first · ${counts[0]}"); views.setTextViewText(R.id.matrix_plan, "Schedule · ${counts[1]}"); views.setTextViewText(R.id.matrix_delegate, "Delegate · ${counts[2]}"); views.setTextViewText(R.id.matrix_later, "Later · ${counts[3]}"); views.setOnClickPendingIntent(R.id.matrix_root, open(context, "matrix", id + 8300)); manager.updateAppWidget(id, views)
     } }
-    fun updateQuick(context: Context, manager: AppWidgetManager, ids: IntArray) { ids.forEach { id -> val views = RemoteViews(context.packageName, R.layout.widget_quick_add); val accent = root(context).optString("accent"); views.setInt(R.id.quick_add, "setBackgroundResource", actionBackground(accent)); val intent = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("daymark_new_task", true); views.setOnClickPendingIntent(R.id.quick_add, PendingIntent.getActivity(context, id + 8400L, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)); manager.updateAppWidget(id, views) } }
+    fun updateQuick(context: Context, manager: AppWidgetManager, ids: IntArray) { ids.forEach { id -> val views = RemoteViews(context.packageName, R.layout.widget_quick_add); val accent = root(context).optString("accent"); views.setInt(R.id.quick_add, "setBackgroundResource", actionBackground(accent)); val intent = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("daymark_new_task", true); views.setOnClickPendingIntent(R.id.quick_add, PendingIntent.getActivity(context, id + 8400, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)); manager.updateAppWidget(id, views) } }
 
     // Task Completion Statistics
     fun updateTaskCompletion(context: Context, manager: AppWidgetManager, ids: IntArray) { ids.forEach { id ->
@@ -122,8 +122,8 @@ object PlanningWidgets {
                 try {
                     val d = LocalDate.parse(completedAt.take(10))
                     if (d == td) todayCount++
-                    if (d >= td.minusDays(6)) weekCount++
-                    if (d >= td.minusDays(29)) monthCount++
+                    if (d >= td.minusDays(6L)) weekCount++
+                    if (d >= td.minusDays(29L)) monthCount++
                 } catch (e: Exception) {}
             }
         }
@@ -133,7 +133,7 @@ object PlanningWidgets {
         val service = Intent(context, CompletionRemoteViewsService::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).setData(Uri.parse("daymark://completion/$id"))
         views.setRemoteAdapter(R.id.completion_list, service)
         val template = Intent(context, TaskCompletionWidgetProvider::class.java).setAction(TaskCompletionWidgetProvider.ACTION_REFRESH)
-        views.setPendingIntentTemplate(R.id.completion_list, PendingIntent.getBroadcast(context, id + 7100L, template, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        views.setPendingIntentTemplate(R.id.completion_list, PendingIntent.getBroadcast(context, id + 7100, template, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
         views.setOnClickPendingIntent(R.id.widget_completion_root, open(context, "tasks", id + 7200))
         manager.updateAppWidget(id, views); manager.notifyAppWidgetViewDataChanged(id, R.id.completion_list)
     } }
@@ -150,7 +150,7 @@ object PlanningWidgets {
     class CompletionRowsFactory(private val context: Context, private val widgetId: Int) : RemoteViewsService.RemoteViewsFactory {
         private var rows: List<Pair<String, String>> = emptyList()
         override fun onCreate() = Unit
-        override fun onDataSetChanged() { val scope = Workspace.prefs(context).getString("widget_completion_$widgetId", "all") ?: "all"; val tasks = runCatching { JSONObject(Workspace.read(context) ?: "{}").optJSONArray("tasks") }.getOrNull(); val found = mutableListOf<Pair<String, String>>(); val td = today(); if(tasks != null) for(i in 0 until tasks.length()) { val t = tasks.optJSONObject(i) ?: continue; val completedAt = t.optString("completedAt"); if(!t.optBoolean("done") || completedAt.isBlank()) continue; val d = try { LocalDate.parse(completedAt.take(10)) } catch(e: Exception) { continue }; val matches = when(scope) { "today" -> d == td; "inbox" -> d == td; "week" -> d >= td.minusDays(6); "month" -> d >= td.minusDays(29); else -> true }; if(matches) found.add(t.optString("id") to "${t.optString("title")}  ·  ${completedAt.take(10)}") }; rows = found.ifEmpty { listOf("" to "No completed tasks") } }
+        override fun onDataSetChanged() { val scope = Workspace.prefs(context).getString("widget_completion_$widgetId", "all") ?: "all"; val tasks = runCatching { JSONObject(Workspace.read(context) ?: "{}").optJSONArray("tasks") }.getOrNull(); val found = mutableListOf<Pair<String, String>>(); val td = today(); if(tasks != null) for(i in 0 until tasks.length()) { val t = tasks.optJSONObject(i) ?: continue; val completedAt = t.optString("completedAt"); if(!t.optBoolean("done") || completedAt.isBlank()) continue; val d = try { LocalDate.parse(completedAt.take(10)) } catch(e: Exception) { continue }; val matches = when(scope) { "today" -> d == td; "inbox" -> d == td; "week" -> d >= td.minusDays(6L); "month" -> d >= td.minusDays(29L); else -> true }; if(matches) found.add(t.optString("id") to "${t.optString("title")}  ·  ${completedAt.take(10)}") }; rows = found.ifEmpty { listOf("" to "No completed tasks") } }
         override fun getCount() = rows.size
         override fun getViewAt(position: Int): RemoteViews? { val row = rows.getOrNull(position) ?: return null; val root = runCatching { JSONObject(Workspace.read(context) ?: "{}") }.getOrDefault(JSONObject()); return RemoteViews(context.packageName, R.layout.widget_task_row).apply { setTextColor(R.id.task_item, if(root.optString("appearance") == "dark") 0xffe6e5ed.toInt() else 0xff303448.toInt()); setTextViewText(R.id.task_item, "✓  ${row.second}"); if(row.first.isNotEmpty()) setOnClickFillInIntent(R.id.task_item, Intent().putExtra("task_id", row.first)) } }
         override fun getLoadingView(): RemoteViews? = null
@@ -173,7 +173,7 @@ object PlanningWidgets {
         val service = Intent(context, CalendarDailyRemoteViewsService::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).setData(Uri.parse("daymark://cal_daily/$id"))
         views.setRemoteAdapter(R.id.calendar_daily_list, service)
         val template = Intent(context, CalendarDailyWidgetProvider::class.java).setAction(CalendarDailyWidgetProvider.ACTION_REFRESH)
-        views.setPendingIntentTemplate(R.id.calendar_daily_list, PendingIntent.getBroadcast(context, id + 7300L, template, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        views.setPendingIntentTemplate(R.id.calendar_daily_list, PendingIntent.getBroadcast(context, id + 7300, template, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
         val addIntent = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("daymark_new_task", true)
         views.setOnClickPendingIntent(R.id.calendar_daily_add, PendingIntent.getActivity(context, id + 7400L, addIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
         views.setOnClickPendingIntent(R.id.calendar_daily_root, open(context, "calendar", id + 7500))
@@ -207,14 +207,14 @@ object PlanningWidgets {
         val data = root(context); val views = themed(context, data, R.layout.widget_calendar_weekly, R.id.calendar_weekly_root, id)
         val scope = Workspace.prefs(context).getString("widget_cal_weekly_$id", "all") ?: "all"
         val td = today()
-        val startOfWeek = td.minusDays(td.dayOfWeek.value - 1)
-        val endOfWeek = startOfWeek.plusDays(6)
+        val startOfWeek = td.minusDays((td.dayOfWeek.value - 1).toLong())
+        val endOfWeek = startOfWeek.plusDays(6L)
         views.setTextViewText(R.id.calendar_weekly_title, "This Week")
         views.setTextViewText(R.id.calendar_weekly_range, "${startOfWeek.format(java.time.format.DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()))} – ${endOfWeek.format(java.time.format.DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()))}")
         val service = Intent(context, CalendarWeeklyRemoteViewsService::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).setData(Uri.parse("daymark://cal_weekly/$id"))
         views.setRemoteAdapter(R.id.calendar_weekly_list, service)
         val template = Intent(context, CalendarWeeklyWidgetProvider::class.java).setAction(CalendarWeeklyWidgetProvider.ACTION_REFRESH)
-        views.setPendingIntentTemplate(R.id.calendar_weekly_list, PendingIntent.getBroadcast(context, id + 7600L, template, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        views.setPendingIntentTemplate(R.id.calendar_weekly_list, PendingIntent.getBroadcast(context, id + 7600, template, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
         views.setOnClickPendingIntent(R.id.calendar_weekly_root, open(context, "calendar", id + 7700))
         manager.updateAppWidget(id, views); manager.notifyAppWidgetViewDataChanged(id, R.id.calendar_weekly_list)
     } }
@@ -231,7 +231,7 @@ object PlanningWidgets {
     class CalendarWeeklyRowsFactory(private val context: Context, private val widgetId: Int) : RemoteViewsService.RemoteViewsFactory {
         private var rows: List<Pair<String, String>> = emptyList()
         override fun onCreate() = Unit
-        override fun onDataSetChanged() { val td = today(); val startOfWeek = td.minusDays(td.dayOfWeek.value - 1); val endOfWeek = startOfWeek.plusDays(6); val tasks = runCatching { JSONObject(Workspace.read(context) ?: "{}").optJSONArray("tasks") }.getOrNull(); val found = mutableListOf<Pair<String, String>>(); if(tasks != null) for(i in 0 until tasks.length()) { val t = tasks.optJSONObject(i) ?: continue; val due = t.optString("due"); if(!t.optBoolean("done") && due.isNotBlank() && due >= startOfWeek.toString() && due <= endOfWeek.toString()) found.add(t.optString("id") to "${due.takeLast(5)}  ${t.optString("title")}") }; rows = found.sortedBy { it.second }.ifEmpty { listOf("" to "No events this week") } }
+        override fun onDataSetChanged() { val td = today(); val startOfWeek = td.minusDays((td.dayOfWeek.value - 1).toLong()); val endOfWeek = startOfWeek.plusDays(6L); val tasks = runCatching { JSONObject(Workspace.read(context) ?: "{}").optJSONArray("tasks") }.getOrNull(); val found = mutableListOf<Pair<String, String>>(); if(tasks != null) for(i in 0 until tasks.length()) { val t = tasks.optJSONObject(i) ?: continue; val due = t.optString("due"); if(!t.optBoolean("done") && due.isNotBlank() && due >= startOfWeek.toString() && due <= endOfWeek.toString()) found.add(t.optString("id") to "${due.takeLast(5)}  ${t.optString("title")}") }; rows = found.sortedBy { it.second }.ifEmpty { listOf("" to "No events this week") } }
         override fun getCount() = rows.size
         override fun getViewAt(position: Int): RemoteViews? { val row = rows.getOrNull(position) ?: return null; val root = runCatching { JSONObject(Workspace.read(context) ?: "{}") }.getOrDefault(JSONObject()); return RemoteViews(context.packageName, R.layout.widget_task_row).apply { setTextColor(R.id.task_item, if(root.optString("appearance") == "dark") 0xffe6e5ed.toInt() else 0xff303448.toInt()); setTextViewText(R.id.task_item, row.second); if(row.first.isNotEmpty()) setOnClickFillInIntent(R.id.task_item, Intent().putExtra("task_id", row.first)) } }
         override fun getLoadingView(): RemoteViews? = null
@@ -254,7 +254,7 @@ object PlanningWidgets {
         val service = Intent(context, CalendarMonthlyRemoteViewsService::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).setData(Uri.parse("daymark://cal_monthly/$id"))
         views.setRemoteAdapter(R.id.calendar_monthly_grid, service)
         val template = Intent(context, CalendarMonthlyWidgetProvider::class.java).setAction(CalendarMonthlyWidgetProvider.ACTION_REFRESH)
-        views.setPendingIntentTemplate(R.id.calendar_monthly_grid, PendingIntent.getBroadcast(context, id + 7800L, template, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        views.setPendingIntentTemplate(R.id.calendar_monthly_grid, PendingIntent.getBroadcast(context, id + 7800, template, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
         views.setOnClickPendingIntent(R.id.calendar_monthly_root, open(context, "calendar", id + 7900))
         manager.updateAppWidget(id, views); manager.notifyAppWidgetViewDataChanged(id, R.id.calendar_monthly_grid)
     } }
@@ -286,16 +286,16 @@ object PlanningWidgets {
         val data = root(context); val views = themed(context, data, R.layout.widget_habits_weekly, R.id.habits_weekly_root, id)
         val scope = Workspace.prefs(context).getString("widget_habits_weekly_$id", "all") ?: "all"
         val td = today()
-        val startOfWeek = td.minusDays(td.dayOfWeek.value - 1)
-        val endOfWeek = startOfWeek.plusDays(6)
+        val startOfWeek = td.minusDays((td.dayOfWeek.value - 1).toLong())
+        val endOfWeek = startOfWeek.plusDays(6L)
         views.setTextViewText(R.id.habits_weekly_title, "Weekly Habits")
         views.setTextViewText(R.id.habits_weekly_range, "${startOfWeek.format(java.time.format.DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()))} – ${endOfWeek.format(java.time.format.DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()))}")
         val habits = data.optJSONArray("habits"); val shown = mutableListOf<JSONObject>()
-        if(habits != null) for(i in 0 until habits.length()) { val h = habits.optJSONObject(i) ?: continue; if(scope == "active" && h.optBoolean("archived", false)) continue; val log = h.optJSONObject("log") ?: JSONObject(); val anyThisWeek = (0..6).any { d -> log.optBoolean(startOfWeek.plusDays(d).toString()) }; if(scope == "week" && !anyThisWeek) continue; shown.add(h) }
+        if(habits != null) for(i in 0 until habits.length()) { val h = habits.optJSONObject(i) ?: continue; if(scope == "active" && h.optBoolean("archived", false)) continue; val log = h.optJSONObject("log") ?: JSONObject(); val anyThisWeek = (0..6).any { d -> log.optBoolean(startOfWeek.plusDays((d).toLong()).toString()) }; if(scope == "week" && !anyThisWeek) continue; shown.add(h) }
         val service = Intent(context, HabitsWeeklyRemoteViewsService::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).setData(Uri.parse("daymark://habits_weekly/$id"))
         views.setRemoteAdapter(R.id.habits_weekly_list, service)
         val template = Intent(context, HabitsWeeklyWidgetProvider::class.java).setAction(HabitsWeeklyWidgetProvider.ACTION_REFRESH)
-        views.setPendingIntentTemplate(R.id.habits_weekly_list, PendingIntent.getBroadcast(context, id + 8000L, template, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        views.setPendingIntentTemplate(R.id.habits_weekly_list, PendingIntent.getBroadcast(context, id + 8000, template, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
         views.setOnClickPendingIntent(R.id.habits_weekly_root, open(context, "habits", id + 8100))
         manager.updateAppWidget(id, views); manager.notifyAppWidgetViewDataChanged(id, R.id.habits_weekly_list)
     } }
@@ -312,7 +312,7 @@ object PlanningWidgets {
     class HabitsWeeklyRowsFactory(private val context: Context, private val widgetId: Int) : RemoteViewsService.RemoteViewsFactory {
         private var rows: List<Pair<String, String>> = emptyList()
         override fun onCreate() = Unit
-        override fun onDataSetChanged() { val scope = Workspace.prefs(context).getString("widget_habits_weekly_$widgetId", "all") ?: "all"; val habits = runCatching { JSONObject(Workspace.read(context) ?: "{}").optJSONArray("habits") }.getOrNull(); val td = today(); val startOfWeek = td.minusDays(td.dayOfWeek.value - 1); val endOfWeek = startOfWeek.plusDays(6); val found = mutableListOf<Pair<String, String>>(); if(habits != null) for(i in 0 until habits.length()) { val h = habits.optJSONObject(i) ?: continue; if(scope == "active" && h.optBoolean("archived", false)) continue; val log = h.optJSONObject("log") ?: JSONObject(); val anyThisWeek = (0..6).any { d -> log.optBoolean(startOfWeek.plusDays(d).toString()) }; if(scope == "week" && !anyThisWeek) continue; val checked = log.optBoolean(td.toString()); val s = streak(log); found.add(h.optString("id") to "${if(checked) "✓" else "○"}  ${h.optString("name")}  ·  $s day streak") }; rows = found.ifEmpty { listOf("" to "No habits") } }
+        override fun onDataSetChanged() { val scope = Workspace.prefs(context).getString("widget_habits_weekly_$widgetId", "all") ?: "all"; val habits = runCatching { JSONObject(Workspace.read(context) ?: "{}").optJSONArray("habits") }.getOrNull(); val td = today(); val startOfWeek = td.minusDays((td.dayOfWeek.value - 1).toLong()); val endOfWeek = startOfWeek.plusDays(6L); val found = mutableListOf<Pair<String, String>>(); if(habits != null) for(i in 0 until habits.length()) { val h = habits.optJSONObject(i) ?: continue; if(scope == "active" && h.optBoolean("archived", false)) continue; val log = h.optJSONObject("log") ?: JSONObject(); val anyThisWeek = (0..6).any { d -> log.optBoolean(startOfWeek.plusDays((d).toLong()).toString()) }; if(scope == "week" && !anyThisWeek) continue; val checked = log.optBoolean(td.toString()); val s = streak(log); found.add(h.optString("id") to "${if(checked) "✓" else "○"}  ${h.optString("name")}  ·  $s day streak") }; rows = found.ifEmpty { listOf("" to "No habits") } }
         override fun getCount() = rows.size
         override fun getViewAt(position: Int): RemoteViews? { val row = rows.getOrNull(position) ?: return null; val root = runCatching { JSONObject(Workspace.read(context) ?: "{}") }.getOrDefault(JSONObject()); return RemoteViews(context.packageName, R.layout.widget_task_row).apply { setTextColor(R.id.task_item, if(root.optString("appearance") == "dark") 0xffe6e5ed.toInt() else 0xff303448.toInt()); setTextViewText(R.id.task_item, row.second); if(row.first.isNotEmpty()) setOnClickFillInIntent(R.id.task_item, Intent().putExtra("habit_id", row.first)) } }
         override fun getLoadingView(): RemoteViews? = null
@@ -335,7 +335,7 @@ object PlanningWidgets {
         val service = Intent(context, HabitsHeatRemoteViewsService::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).setData(Uri.parse("daymark://habits_heat/$id"))
         views.setRemoteAdapter(R.id.habits_heat_grid, service)
         val template = Intent(context, HabitsHeatWidgetProvider::class.java).setAction(HabitsHeatWidgetProvider.ACTION_REFRESH)
-        views.setPendingIntentTemplate(R.id.habits_heat_grid, PendingIntent.getBroadcast(context, id + 8200L, template, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        views.setPendingIntentTemplate(R.id.habits_heat_grid, PendingIntent.getBroadcast(context, id + 8200, template, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
         views.setOnClickPendingIntent(R.id.habits_heat_root, open(context, "habits", id + 8300))
         manager.updateAppWidget(id, views); manager.notifyAppWidgetViewDataChanged(id, R.id.habits_heat_grid)
     } }
@@ -352,7 +352,7 @@ object PlanningWidgets {
     class HabitsHeatRowsFactory(private val context: Context, private val widgetId: Int) : RemoteViewsService.RemoteViewsFactory {
         private var rows: List<Pair<String, String>> = emptyList()
         override fun onCreate() = Unit
-        override fun onDataSetChanged() { val scope = Workspace.prefs(context).getString("widget_habits_heat_$widgetId", "all") ?: "all"; val habits = runCatching { JSONObject(Workspace.read(context) ?: "{}").optJSONArray("habits") }.getOrNull(); val td = today(); val firstOfMonth = td.withDayOfMonth(1); val startOffset = firstOfMonth.dayOfWeek.value - 1; val daysInMonth = firstOfMonth.lengthOfMonth(); val found = mutableListOf<Pair<String, String>>(); for (i in 1..startOffset) found.add("" to ""); if(habits != null) { val activeHabits = mutableListOf<JSONObject>(); for(i in 0 until habits.length()) { val h = habits.optJSONObject(i) ?: continue; if(scope == "active" && h.optBoolean("archived", false)) continue; val log = h.optJSONObject("log") ?: JSONObject(); val anyThisMonth = (1..daysInMonth).any { d -> log.optBoolean(firstOfMonth.withDayOfMonth(d).toString()) }; if(scope == "month" && !anyThisMonth) continue; activeHabits.add(h) }; for (day in 1..daysInMonth) { val count = activeHabits.count { h -> (h.optJSONObject("log") ?: JSONObject()).optBoolean(firstOfMonth.withDayOfMonth(day).toString()) }; found.add("" to if(count > 0) "$day · $count" else "$day") } }; rows = found }
+        override fun onDataSetChanged() { val td = today(); val scope = Workspace.prefs(context).getString("widget_habits_heat_$widgetId", "all") ?: "all"; val habits = runCatching { JSONObject(Workspace.read(context) ?: "{}").optJSONArray("habits") }.getOrNull(); val td = today(); val firstOfMonth = td.withDayOfMonth(1); val startOffset = firstOfMonth.dayOfWeek.value - 1; val daysInMonth = firstOfMonth.lengthOfMonth(); val found = mutableListOf<Pair<String, String>>(); for (i in 1..startOffset) found.add("" to ""); if(habits != null) { val activeHabits = mutableListOf<JSONObject>(); for(i in 0 until habits.length()) { val h = habits.optJSONObject(i) ?: continue; if(scope == "active" && h.optBoolean("archived", false)) continue; val log = h.optJSONObject("log") ?: JSONObject(); val anyThisMonth = (1..daysInMonth).any { d -> log.optBoolean(firstOfMonth.withDayOfMonth(d).toString()) }; if(scope == "month" && !anyThisMonth) continue; activeHabits.add(h) }; for (day in 1..daysInMonth) { val count = activeHabits.count { h -> (h.optJSONObject("log") ?: JSONObject()).optBoolean(firstOfMonth.withDayOfMonth(day).toString()) }; found.add("" to if(count > 0) "$day · $count" else "$day") } }; rows = found }
         override fun getCount() = rows.size
         override fun getViewAt(position: Int): RemoteViews? { val row = rows.getOrNull(position) ?: return null; val root = runCatching { JSONObject(Workspace.read(context) ?: "{}") }.getOrDefault(JSONObject()); val isEmpty = row.second.isBlank(); val isToday = row.second.startsWith(td.dayOfMonth.toString() + " "); return RemoteViews(context.packageName, R.layout.widget_task_row).apply { setTextColor(R.id.task_item, if(root.optString("appearance") == "dark") 0xffe6e5ed.toInt() else 0xff303448.toInt()); setTextViewText(R.id.task_item, if(isEmpty) "" else if(isToday) "● ${row.second}" else "○ ${row.second}") } }
         override fun getLoadingView(): RemoteViews? = null
@@ -367,13 +367,13 @@ object PlanningWidgets {
         val data = root(context); val views = themed(context, data, R.layout.widget_focus_dist, R.id.focus_dist_root, id)
         val scope = Workspace.prefs(context).getString("widget_focus_dist_$id", "week") ?: "week"
         val td = today()
-        val startOfWeek = td.minusDays(td.dayOfWeek.value - 1)
+        val startOfWeek = td.minusDays((td.dayOfWeek.value - 1).toLong())
         views.setTextViewText(R.id.focus_dist_title, "Focus Distribution")
         views.setTextViewText(R.id.focus_dist_week, "Week of ${startOfWeek.format(java.time.format.DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()))}")
         val service = Intent(context, FocusDistRemoteViewsService::class.java).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).setData(Uri.parse("daymark://focus_dist/$id"))
         views.setRemoteAdapter(R.id.focus_dist_list, service)
         val template = Intent(context, FocusDistWidgetProvider::class.java).setAction(FocusDistWidgetProvider.ACTION_REFRESH)
-        views.setPendingIntentTemplate(R.id.focus_dist_list, PendingIntent.getBroadcast(context, id + 8400L, template, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        views.setPendingIntentTemplate(R.id.focus_dist_list, PendingIntent.getBroadcast(context, id + 8400, template, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
         views.setOnClickPendingIntent(R.id.focus_dist_root, open(context, "focus", id + 8500))
         manager.updateAppWidget(id, views); manager.notifyAppWidgetViewDataChanged(id, R.id.focus_dist_list)
     } }
@@ -390,7 +390,7 @@ object PlanningWidgets {
     class FocusDistRowsFactory(private val context: Context, private val widgetId: Int) : RemoteViewsService.RemoteViewsFactory {
         private var rows: List<Pair<String, String>> = emptyList()
         override fun onCreate() = Unit
-        override fun onDataSetChanged() { val scope = Workspace.prefs(context).getString("widget_focus_dist_$widgetId", "week") ?: "week"; val records = runCatching { JSONObject(Workspace.read(context) ?: "{}").optJSONObject("focus")?.optJSONArray("records") }.getOrNull(); val td = today(); val startOfWeek = td.minusDays(td.dayOfWeek.value - 1); val endOfWeek = startOfWeek.plusDays(6); val found = mutableListOf<Pair<String, String>>(); if(records != null) { val dayMins = mutableMapOf<LocalDate, Int>(); for(i in 0 until records.length()) { val r = records.optJSONObject(i) ?: continue; val at = r.optString("at"); if(at.isBlank()) continue; val d = try { LocalDate.parse(at.take(10)) } catch(e: Exception) { continue }; val matches = when(scope) { "week" -> d >= startOfWeek && d <= endOfWeek; "month" -> d >= td.minusDays(29); else -> true }; if(matches) dayMins[d] = (dayMins[d] ?: 0) + (r.optInt("minutes") ?: 0) }; val sortedDays = dayMins.keys.toMutableList().sortedDescending(); for (d in sortedDays) { val mins = dayMins[d] ?: 0; val h = mins / 60; val m = mins % 60; found.add("" to "${d.format(java.time.format.DateTimeFormatter.ofPattern("EEE MMM d", Locale.getDefault()))}  ·  ${if(h > 0) "$h h " else ""}${m}m") } }; rows = found.ifEmpty { listOf("" to "No focus sessions") } }
+        override fun onDataSetChanged() { val scope = Workspace.prefs(context).getString("widget_focus_dist_$widgetId", "week") ?: "week"; val records = runCatching { JSONObject(Workspace.read(context) ?: "{}").optJSONObject("focus")?.optJSONArray("records") }.getOrNull(); val td = today(); val startOfWeek = td.minusDays((td.dayOfWeek.value - 1).toLong()); val endOfWeek = startOfWeek.plusDays(6L); val found = mutableListOf<Pair<String, String>>(); if(records != null) { val dayMins = mutableMapOf<LocalDate, Int>(); for(i in 0 until records.length()) { val r = records.optJSONObject(i) ?: continue; val at = r.optString("at"); if(at.isBlank()) continue; val d = try { LocalDate.parse(at.take(10)) } catch(e: Exception) { continue }; val matches = when(scope) { "week" -> d >= startOfWeek && d <= endOfWeek; "month" -> d >= td.minusDays(29L); else -> true }; if(matches) dayMins[d] = (dayMins[d] ?: 0) + (r.optInt("minutes") ?: 0) }; val sortedDays = dayMins.keys.toMutableList().sortedDescending(); for (d in sortedDays) { val mins = dayMins[d] ?: 0; val h = mins / 60; val m = mins % 60; found.add("" to "${d.format(java.time.format.DateTimeFormatter.ofPattern("EEE MMM d", Locale.getDefault()))}  ·  ${if(h > 0) "$h h " else ""}${m}m") } }; rows = found.ifEmpty { listOf("" to "No focus sessions") } }
         override fun getCount() = rows.size
         override fun getViewAt(position: Int): RemoteViews? { val row = rows.getOrNull(position) ?: return null; val root = runCatching { JSONObject(Workspace.read(context) ?: "{}") }.getOrDefault(JSONObject()); return RemoteViews(context.packageName, R.layout.widget_task_row).apply { setTextColor(R.id.task_item, if(root.optString("appearance") == "dark") 0xffe6e5ed.toInt() else 0xff303448.toInt()); setTextViewText(R.id.task_item, row.second) } }
         override fun getLoadingView(): RemoteViews? = null

@@ -121,4 +121,13 @@ class DaymarkBridge(private val context: Context) {
     @JavascriptInterface fun setAppearance(value: String) {
         if (context is MainActivity) context.runOnUiThread { context.applyAppearance(value) }
     }
+    @JavascriptInterface fun haptic(kind: String) {
+        if (context is MainActivity) context.runOnUiThread {
+            val flag = when (kind) {
+                "confirm" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) android.view.HapticFeedbackConstants.CONFIRM else android.view.HapticFeedbackConstants.VIRTUAL_KEY
+                else -> android.view.HapticFeedbackConstants.CLOCK_TICK
+            }
+            context.window.decorView.performHapticFeedback(flag)
+        }
+    }
 }

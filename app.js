@@ -91,7 +91,7 @@ const DEFAULT_STATE = {
   focusPresets: [],
   appearance: 'light',
   accent: 'blue',
-  settings: { mobileBottomTabs: ['tasks', 'matrix', 'habits', 'focus'], calendarMobileListMode: 'grouped', habitSettings: { ringtone: 'default', sortByCheckinStatus: false, showInToday: true, sections: [] }, countdownShowGroup: false, matrixShowCompleted: false, matrixCompact: false, matrixLabels: ['Urgent & Important', 'Not Urgent & Important', 'Urgent & Unimportant', 'Not Urgent & Unimportant'], timeFormat: '12h', defaultList: null }
+  settings: { mobileBottomTabs: ['tasks', 'matrix', 'habits', 'focus'], calendarMobileListMode: 'grouped', habitSettings: { ringtone: 'default', sortByCheckinStatus: false, showInToday: true, sections: [] }, countdownShowGroup: false, matrixShowCompleted: false, matrixCompact: false, matrixLabels: ['Urgent & Important', 'Not Urgent & Important', 'Urgent & Unimportant', 'Not Urgent & Unimportant'], timeFormat: '12h', defaultList: null, focusOrb: 'lens', brandLogo: 'filled', bgStyle: 'adaptive', bgColor1: '#465bb8', bgColor2: '#33b394', bgIntensity: 55 }
 };
 
 const DEMO_TASKS = new Set(['t1|Review the Q3 product roadmap', 't2|Reply to Maya about the launch plan', 't3|Pick up groceries for dinner', 't4|Read 20 pages', 't5|Send the revised project brief', 't6|Book a dentist appointment', 't7|Plan next week', 't8|Draft onboarding email']);
@@ -307,10 +307,16 @@ const PRIMARY_RAIL = [
   ['statistics', 'chart', 'Statistics']
 ];
 
+function daymarkLogoSVG(size = 24) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 192 192" fill="none" aria-hidden="true"><path d="M42 106 A54 54 0 0 1 134 68" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 126 H64 L88 150 L164 62" stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+const haptic = (kind = 'tick') => { try { window.DaymarkBridge?.haptic?.(kind); } catch {} };
+
 function rail() {
   const item = ([mod, icon, title]) => `<button class="rail-button ${ui.module === mod ? 'active' : ''}" data-module="${mod}" title="${title}" aria-label="${title}">${ic(icon, 20)}<span class="rail-tip">${title}</span></button>`;
+  const bStyle = state.settings?.brandLogo || 'filled';
   return `<nav class="rail" aria-label="Main navigation">
-    <div class="rail-brand" title="Daymark">${ic('check', 19)}</div>
+    <button class="rail-brand style-${esc(bStyle)}" data-action="setting-appearance" title="Daymark — customize appearance" aria-label="Daymark appearance">${daymarkLogoSVG(23)}</button>
     <div class="rail-group">${PRIMARY_RAIL.map(item).join('')}</div>
     <div class="rail-bottom">
       <button class="rail-button" data-action="search" title="Search" aria-label="Search">${ic('search', 20)}<span class="rail-tip">Search</span></button>
@@ -343,7 +349,7 @@ function organizer() {
   }).join('')}` : '';
   return `<aside class="organizer ${ui.module === 'tasks' ? '' : 'hidden'}" aria-label="Task organizer">
     <div class="org-mobile-head">
-      <span class="org-avatar">D</span>
+      <span class="org-avatar style-${esc(state.settings?.brandLogo || 'filled')}">${daymarkLogoSVG(20)}</span>
       <span class="org-id"><strong>Daymark</strong><small>Personal workspace</small></span>
       <button class="icon-button" data-action="search" aria-label="Search">${ic('search', 19)}</button>
       <button class="icon-button" data-module="settings" aria-label="Settings">${ic('settings', 19)}</button>
@@ -378,7 +384,8 @@ function taskRow(t, opts = {}) {
   if (t.recurrence) chips.push(ic('repeat', 11));
   const selectable = ui.selecting;
   const selected = selectable && ui.sel.has(t.id);
-  return `<div class="task-row ${t.done ? 'done' : ''} ${selectable ? 'selectable' : ''} ${selected ? 'selected' : ''} ${ui.selected === t.id ? 'focused' : ''}" data-id="${esc(t.id)}">
+  const dueCls = !t.done && t.due ? (t.due < today() ? ' overdue' : t.due === today() ? ' today' : '') : '';
+  return `<div class="task-swipe"><div class="task-swipe-bg" aria-hidden="true"><span class="swipe-left">${ic('check', 14)} ${t.done ? 'Reopen' : 'Done'}</span><span class="swipe-right">${ic('more', 14)} Actions</span></div><div class="task-row ${t.done ? 'done' : ''} ${selectable ? 'selectable' : ''} ${selected ? 'selected' : ''} ${ui.selected === t.id ? 'focused' : ''}" data-id="${esc(t.id)}">
     <button class="task-check ${selectable ? 'select-check' : ''} priority-${esc(t.priority || 'none')}" data-action="${selectable ? 'select-toggle' : 'toggle'}" data-id="${esc(t.id)}" aria-label="${selectable ? 'Select task' : 'Complete task'}">
       <svg class="check-tick" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
     </button>
@@ -387,11 +394,11 @@ function taskRow(t, opts = {}) {
       ${chips.length ? `<div class="task-meta">${chips.join(' · ')}</div>` : ''}
     </div>
     <div class="task-side">
-      ${t.due ? `<span class="task-date">${esc(label(t.due))}</span>` : ''}
+      ${t.due ? `<span class="task-date${dueCls}">${esc(label(t.due))}</span>` : ''}
       ${t.pinned ? `<span class="pin-mark">${ic('pin', 12)}</span>` : ''}
       ${selectable ? '' : `<span class="priority-mark ${esc(t.priority || '')}" title="${esc(t.priority || 'No')} priority"></span><button class="subtle-icon" data-action="select" data-id="${esc(t.id)}">${ic('more', 15)}</button>`}
     </div>
-  </div>`;
+  </div></div>`;
 }
 
 /* Detail editor shown in the right column on Tasks and Habits. */
@@ -1185,13 +1192,36 @@ function countdownText(c) {
 }
 function nextCountdownMode(c) { return { days: 'weeks', weeks: 'months', months: 'days' }[ui.countdownFormat[c.id] || c.display || 'days']; }
 
+const COUNTDOWN_PRESETS = {
+  celebration: { label: 'Celebration', grad: 'linear-gradient(135deg,#3555c7 0%,#7b5fd6 52%,#e47a9e 100%)', svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 260'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#3555c7'/><stop offset='55%' stop-color='#7b5fd6'/><stop offset='100%' stop-color='#e47a9e'/></linearGradient></defs><rect width='400' height='260' fill='url(#g)'/><circle cx='95' cy='90' r='44' fill='rgba(255,255,255,0.22)'/><circle cx='280' cy='72' r='54' fill='rgba(255,255,255,0.18)'/><circle cx='185' cy='115' r='36' fill='rgba(255,255,255,0.26)'/><circle cx='330' cy='150' r='26' fill='rgba(255,255,255,0.14)'/><path d='M95 134 C95 170 110 190 104 240 M185 151 C185 182 175 205 180 245 M280 126 C280 170 265 195 272 245' stroke='rgba(255,255,255,0.35)' stroke-width='2' fill='none'/></svg>` },
+  horizon: { label: 'Ocean Horizon', grad: 'linear-gradient(160deg,#1d4e89 0%,#3c8dad 55%,#76c7c0 100%)', svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 260'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#1d4e89'/><stop offset='60%' stop-color='#3c8dad'/><stop offset='100%' stop-color='#76c7c0'/></linearGradient></defs><rect width='400' height='260' fill='url(#g)'/><circle cx='290' cy='78' r='34' fill='rgba(255,235,190,0.38)'/><path d='M0 165 Q100 140 210 165 T400 160 L400 260 L0 260 Z' fill='rgba(255,255,255,0.14)'/><path d='M0 195 Q130 172 260 195 T400 192 L400 260 L0 260 Z' fill='rgba(12,35,64,0.22)'/></svg>` },
+  midnight: { label: 'Midnight Sky', grad: 'linear-gradient(150deg,#11162b 0%,#232d59 60%,#465bb8 100%)', svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 260'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#11162b'/><stop offset='60%' stop-color='#232d59'/><stop offset='100%' stop-color='#465bb8'/></linearGradient></defs><rect width='400' height='260' fill='url(#g)'/><circle cx='70' cy='58' r='2' fill='#fff' opacity='.7'/><circle cx='140' cy='40' r='1.5' fill='#fff' opacity='.5'/><circle cx='220' cy='72' r='2.2' fill='#fff' opacity='.8'/><circle cx='315' cy='46' r='2' fill='#fff' opacity='.6'/><circle cx='340' cy='110' r='1.5' fill='#fff' opacity='.5'/><circle cx='300' cy='82' r='28' fill='rgba(220,232,255,0.2)'/></svg>` },
+  aurora: { label: 'Mountain Dawn', grad: 'linear-gradient(155deg,#1f4037 0%,#39745f 55%,#77bfa3 100%)', svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 260'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#1b3b34'/><stop offset='58%' stop-color='#39745f'/><stop offset='100%' stop-color='#77bfa3'/></linearGradient></defs><rect width='400' height='260' fill='url(#g)'/><path d='M0 205 L110 120 L215 190 L300 130 L400 198 L400 260 L0 260 Z' fill='rgba(10,25,22,0.28)'/><path d='M0 225 L145 155 L265 210 L355 165 L400 205 L400 260 L0 260 Z' fill='rgba(10,25,22,0.34)'/></svg>` },
+  ember: { label: 'Warm Ember', grad: 'linear-gradient(145deg,#6b3328 0%,#b66b34 58%,#e0a422 100%)', svg: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 260'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#5d2a26'/><stop offset='58%' stop-color='#b66b34'/><stop offset='100%' stop-color='#e0a422'/></linearGradient></defs><rect width='400' height='260' fill='url(#g)'/><circle cx='305' cy='90' r='70' fill='rgba(255,220,160,0.2)'/><circle cx='120' cy='210' r='90' fill='rgba(255,190,120,0.14)'/></svg>` }
+};
+function autoCountdownPresetKey(name = '') {
+  const n = String(name).toLowerCase();
+  if (/birth|party|year|annivers|wedding|fest|celebrat|graduat/.test(n)) return 'celebration';
+  if (/trip|flight|travel|beach|ocean|holiday|vacation|summer/.test(n)) return 'horizon';
+  if (/exam|test|study|quiz|deadline|interview|launch/.test(n)) return 'midnight';
+  if (/hike|camp|park|mountain|run|marathon|retreat/.test(n)) return 'aurora';
+  return 'ember';
+}
+function countdownArtworkUrl(c) {
+  if (c.image) return c.image;
+  const key = c.bgPreset === 'none' ? '' : (c.bgPreset && c.bgPreset !== 'auto' ? c.bgPreset : autoCountdownPresetKey(c.name));
+  if (!key || !COUNTDOWN_PRESETS[key]) return '';
+  return `data:image/svg+xml;utf8,${encodeURIComponent(COUNTDOWN_PRESETS[key].svg).replace(/'/g, '%27')}`;
+}
+
 /* Mobile Countdown/Matrix/Settings (Phase 5). Desktop pages below stay untouched. */
 function countdownCardMobile(c) {
   const t = countdownText(c);
   const mode = ui.countdownFormat[c.id] || c.display || 'days';
   const unitLabel = mode === 'days' && t.unit ? (t.unit === 'day' ? 'Day Left' : t.unit === 'days ago' ? 'Days Ago' : 'Days Left') : (t.unit || mode);
-  return `<article class="countdown-mcard${c.image ? ' has-photo' : ''}" data-action="countdown-cycle" data-id="${esc(c.id)}" title="Tap to change the format">
-    <span class="countdown-micon">${c.image ? `<img src="${esc(c.image)}" alt="">` : ic('clock', 19)}</span>
+  const art = countdownArtworkUrl(c);
+  return `<article class="countdown-mcard${art ? ' has-photo' : ''}" ${art ? `style="--photo:url('${esc(art)}')"` : ''} data-action="countdown-cycle" data-id="${esc(c.id)}" title="Tap to change the format">
+    <span class="countdown-micon">${art ? `<img src="${esc(art)}" alt="">` : ic('clock', 19)}</span>
     <span class="countdown-mmain"><strong>${esc(c.name)}</strong><small>${fmtDay(c.date, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}</small></span>
     <span class="countdown-mval"><strong>${esc(t.value)}</strong><small>${esc(unitLabel)}</small></span>
     <button class="icon-button countdown-edit" data-action="edit-countdown" data-id="${esc(c.id)}" aria-label="Edit ${esc(c.name)}">${ic('edit', 17)}</button>
@@ -1241,9 +1271,10 @@ function countdownsPage() {
     <div class="countdown-grid">${state.countdowns.filter((c) => !c.archivedAt).map((c) => {
     const t = countdownText(c);
     const mode = ui.countdownFormat[c.id] || c.display || 'days';
-    return `<article class="countdown-card ${c.image ? 'has-photo' : ''}" ${c.image ? `style="--photo:url('${esc(c.image)}')"` : ''} data-action="countdown-cycle" data-id="${esc(c.id)}" title="Click to change the format">
-      ${c.image ? '<div class="countdown-photo"></div>' : ''}
-      <div class="countdown-top"><span class="countdown-icon">${ic('clock', 20)}</span><button class="countdown-delete" data-action="delete-countdown" data-id="${esc(c.id)}">${ic('close', 14)}</button></div>
+    const art = countdownArtworkUrl(c);
+    return `<article class="countdown-card ${art ? 'has-photo' : ''}" ${art ? `style="--photo:url('${esc(art)}')"` : ''} data-action="countdown-cycle" data-id="${esc(c.id)}" title="Click to change the format">
+      ${art ? '<div class="countdown-photo"></div>' : ''}
+      <div class="countdown-top"><span class="countdown-icon">${ic('clock', 20)}</span><div style="display:flex;gap:4px;"><button class="countdown-delete" data-action="edit-countdown" data-id="${esc(c.id)}" aria-label="Edit countdown">${ic('edit', 13)}</button><button class="countdown-delete" data-action="delete-countdown" data-id="${esc(c.id)}" aria-label="Delete countdown">${ic('close', 14)}</button></div></div>
       <h2>${esc(c.name)}</h2>
       <p>${fmtDay(c.date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</p>
       <div class="countdown-value" data-mode="${mode}"><strong>${esc(t.value)}</strong><span>${esc(t.unit)}</span></div>
@@ -1324,15 +1355,75 @@ function matrixPage() {
 }
 
 /* ------------------------------------------------------------------ 11. focus / notes / stats / settings / widgets */
+const FOCUS_ORBS = [
+  ['lens', 'Liquid Lens'],
+  ['orb', 'Glass Orb'],
+  ['dial', 'Precision Dial'],
+  ['liquid', 'Liquid Fill']
+];
 function focusRing(seconds, total) {
+  const style = state.settings?.focusOrb || 'lens';
   const pct = total ? clamp(1 - seconds / total, 0, 1) : 0;
-  const r = 130, circ = 2 * Math.PI * r;
-  return `<div class="focus-ring"><svg viewBox="0 0 300 300" aria-hidden="true">
+  const remainPct = Math.round((1 - pct) * 100);
+  const timeStr = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+  const sub = state.focus.mode === 'Stopwatch' ? 'Elapsed' : 'Remaining';
+
+  if (style === 'orb') {
+    return `<div class="focus-orb-wrap orb-style-orb">
+      <div class="orb-aura"></div>
+      <div class="orb-sphere">
+        <div class="timer hero-glass-text" id="timer">${timeStr}</div>
+        <div class="timer-label" id="orb-sub">${remainPct}% · ${sub}</div>
+      </div>
+    </div>`;
+  }
+
+  if (style === 'dial') {
+    const pt = (r, deg) => { const rad = (deg * Math.PI) / 180; return [150 + r * Math.sin(rad), 150 - r * Math.cos(rad)]; };
+    const litCount = Math.round((1 - pct) * 60);
+    let ticks = '';
+    for (let i = 0; i < 60; i++) {
+      const long = i % 5 === 0;
+      const [x1, y1] = pt(long ? 122 : 129, i * 6);
+      const [x2, y2] = pt(140, i * 6);
+      ticks += `<line class="dial-tick${long ? ' long' : ''}${i < litCount ? ' lit' : ''}" data-tick="${i}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
+    }
+    return `<div class="focus-orb-wrap orb-style-dial">
+      <div class="dial-well"></div>
+      <svg viewBox="0 0 300 300" aria-hidden="true">${ticks}</svg>
+      <div class="dial-core"><div class="timer hero-glass-text" id="timer">${timeStr}</div><div class="timer-label">${sub}</div></div>
+    </div>`;
+  }
+
+  if (style === 'liquid') {
+    const fillPct = state.focus.mode === 'Stopwatch' ? clamp((seconds % 60) / 60 * 100, 12, 92) : clamp((1 - pct) * 100, 4, 96);
+    return `<div class="focus-orb-wrap orb-style-liquid">
+      <div class="liquid-sphere">
+        <div class="liquid-level" id="liquid-level" style="height:${fillPct}%"></div>
+        <div class="liquid-gloss"></div>
+      </div>
+      <div class="focus-ring-inner"><div class="timer" id="timer">${timeStr}</div><div class="timer-label">${sub}</div></div>
+    </div>`;
+  }
+
+  // Default: 'lens' (Liquid Glass Lens + comet hairline)
+  const r = 136, circ = 2 * Math.PI * r;
+  const angle = pct * 360 - 90;
+  const cx = 150 + r * Math.cos((angle * Math.PI) / 180);
+  const cy = 150 + r * Math.sin((angle * Math.PI) / 180);
+  return `<div class="focus-ring orb-style-lens">
+    <div class="lens-dome"></div>
+    <svg viewBox="0 0 300 300" aria-hidden="true">
       <circle class="ring-track" cx="150" cy="150" r="${r}"/>
       <circle class="ring-fill" cx="150" cy="150" r="${r}" stroke-dasharray="${circ}" stroke-dashoffset="${circ * (1 - pct)}"/>
+      <circle class="lens-comet" id="focus-comet" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5"/>
     </svg>
-    <div class="focus-ring-inner"><div class="timer" id="timer">${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}</div>
-      <div class="timer-label">${state.focus.mode === 'Stopwatch' ? 'Elapsed' : 'Remaining'}</div></div></div>`;
+    <div class="focus-ring-inner"><div class="timer hero-glass-text" id="timer">${timeStr}</div>
+      <div class="timer-label">${sub}</div></div></div>`;
+}
+function orbPickerHTML() {
+  const cur = state.settings?.focusOrb || 'lens';
+  return `<div class="orb-picker" role="group" aria-label="Timer style">${FOCUS_ORBS.map(([k, l]) => `<button type="button" class="orb-chip ${cur === k ? 'active' : ''}" data-action="focus-orb" data-value="${k}">${l}</button>`).join('')}</div>`;
 }
 /* Mobile Focus (Phase 4): tick dial for Stopwatch, timer presets, target dialog, stats. */
 const PRESET_ICONS = ['focus', 'check', 'flame', 'sun', 'calendar', 'habit', 'clock', 'note', 'star', 'heart', 'bulb', 'matrix', 'letter'];
@@ -1417,6 +1508,7 @@ function focusPageMobile() {
       <button class="focus-target-pill" data-action="focus-target"><span>${esc(targetLabel)}</span>${ic('right', 13)}</button>
       ${chips.length ? `<div class="focus-presets">${chips.map((p) => `<button class="focus-preset-chip ${f.presetId === p.id ? 'active' : ''}" data-action="preset-apply" data-id="${esc(p.id)}">${presetIconHTML(p, 15)}<span>${esc(p.name)}</span></button>`).join('')}</div>` : ''}
       ${f.mode === 'Stopwatch' ? focusTickDial(sw) : focusRing(seconds, total)}
+      ${f.mode === 'Stopwatch' ? '' : orbPickerHTML()}
       <div class="timer-controls">
         <button class="primary-button timer-start" data-action="timer-toggle">${f.running ? 'Pause' : 'Start'}</button>
         <button class="soft-button" data-action="timer-reset">${f.running ? 'Stop' : 'Reset'}</button>
@@ -1592,6 +1684,7 @@ function focusSettingsDialog() {
       <div class="field"><label for="break-min">Short break</label><input id="break-min" type="number" min="1" max="60" value="${f.shortBreak}"></div>
     </div>
     <div class="field"><label for="focus-sound">Ambient sound</label><select id="focus-sound">${[['off', 'Off'], ['rain', 'Rain'], ['noise', 'Brown noise']].map(([v, l]) => `<option value="${v}" ${(f.sound || 'off') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <div class="field"><label>Timer orb style</label>${orbPickerHTML()}</div>
   </div>
   <div class="dialog-foot"><button type="button" class="soft-button" data-close="task-dialog">Cancel</button><button type="button" class="primary-button" data-action="save-timer-settings">Save</button></div>`;
   if (!d.open) d.showModal();
@@ -1641,6 +1734,7 @@ function focusPage() {
         </div>
         ${f.mode === 'Stopwatch' ? '' : `<label class="focus-duration">Pomodoro minutes <input id="focus-duration" type="number" min="5" max="180" step="5" value="${Math.max(5, f.minutes)}"><button class="soft-button" data-action="save-focus-duration">Set</button></label>`}
         ${focusRing(seconds, total)}
+        ${f.mode === 'Stopwatch' ? '' : orbPickerHTML()}
         <div class="timer-controls"><button class="primary-button timer-start" data-action="timer-toggle">${f.running ? 'Pause' : (f.mode === 'Stopwatch' ? 'Start' : 'Start focus')}</button><button class="soft-button" data-action="timer-reset">Reset</button></div>
         ${openTasks().length ? `<label class="focus-task">Stay on task <select id="focus-task"><option value="">No specific task</option>${openTasks().slice(0, 60).map((t) => `<option value="${esc(t.id)}" ${f.taskId === t.id ? 'selected' : ''}>${esc(t.title)}</option>`).join('')}</select></label>` : ''}
         <label class="focus-task">Ambient sound <select id="focus-sound">${[['off', 'Off'], ['rain', 'Rain'], ['noise', 'Brown noise']].map(([v, l]) => `<option value="${v}" ${(f.sound || 'off') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
@@ -1690,7 +1784,7 @@ function settingsPageMobile() {
   const tfLabel = s.timeFormat === '24h' ? '24-hour' : '12-hour';
   const defaultListLabel = defaultListName() || 'First list';
   return `<section class="cal-card set-account-card">
-      <button class="habit-set-rowline" data-action="open-widgets"><span class="org-avatar">D</span><span class="habit-set-main"><span class="manage-name">Daymark</span><small>${liveTasks().length} tasks · ${state.lists.length} lists · ${state.habits.length} habits</small></span>${ic('right', 16)}</button>
+      <button class="habit-set-rowline" data-action="open-widgets"><span class="org-avatar style-${esc(state.settings?.brandLogo || 'filled')}">${daymarkLogoSVG(20)}</span><span class="habit-set-main"><span class="manage-name">Daymark</span><small>${liveTasks().length} tasks · ${state.lists.length} lists · ${state.habits.length} habits</small></span>${ic('right', 16)}</button>
     </section>
     <section class="cal-card set-card">
       ${setRowMobile('tab-edit-open', 'grid', 'Tab Bar', 'Choose pinned modules in the bottom bar')}
@@ -1714,15 +1808,60 @@ function settingsPageMobile() {
     </section>
     <input type="file" id="import-file" accept="application/json" hidden>`;
 }
+const BG_PRESETS = [
+  ['adaptive', 'Adaptive'],
+  ['mesh', 'Aura Mesh'],
+  ['dawn', 'Dawn Warmth'],
+  ['nebula', 'Midnight Nebula'],
+  ['sage', 'Aurora Sage'],
+  ['flat', 'Minimal Flat'],
+  ['custom', 'Custom']
+];
+const BRAND_STYLES = [
+  ['filled', 'Filled'],
+  ['midnight', 'Midnight'],
+  ['light', 'Soft'],
+  ['outline', 'Outline']
+];
+function ambientVars() {
+  const s = state.settings || {};
+  const style = s.bgStyle || 'adaptive';
+  const op = ((Number(s.bgIntensity) ?? 55) / 100);
+  const accentMap = { blue: ['#5b74e8', '#33b394'], plum: ['#9c65c9', '#5a7ce8'], green: ['#398e6e', '#5a7ce8'], amber: ['#c97b36', '#e0a422'] };
+  let [c1, c2] = accentMap[state.accent] || accentMap.blue;
+  if (style === 'dawn') [c1, c2] = ['#e08955', '#e4687a'];
+  else if (style === 'nebula') [c1, c2] = ['#4c62d6', '#8653a8'];
+  else if (style === 'sage') [c1, c2] = ['#33b394', '#4f8fb5'];
+  else if (style === 'custom') [c1, c2] = [s.bgColor1 || '#465bb8', s.bgColor2 || '#33b394'];
+  else if (style === 'adaptive') {
+    if (ui.module === 'focus' && state.focus.running) [c1, c2] = ['#465bb8', '#33b394'];
+    else if (ui.module === 'tasks' && ui.view === 'list' && ui.list) { const lc = listColor(ui.list); [c1, c2] = [lc, c2]; }
+  }
+  return { c1, c2, op: style === 'flat' ? 0 : op };
+}
+function appearanceControlsHTML() {
+  const s = state.settings || {};
+  const bgStyle = s.bgStyle || 'adaptive';
+  const brand = s.brandLogo || 'filled';
+  const orb = s.focusOrb || 'lens';
+  const intensity = Number(s.bgIntensity) ?? 55;
+  return `<div class="settings-title">Theme</div>
+    <div class="appearance-options" style="margin-bottom:14px"><button type="button" class="soft-button ${state.appearance === 'light' ? 'selected' : ''}" data-action="appearance" data-value="light">Light</button><button type="button" class="soft-button ${state.appearance === 'dark' ? 'selected' : ''}" data-action="appearance" data-value="dark">Dark</button></div>
+    <div class="settings-title">Accent color</div>
+    <div class="theme-row" style="margin-bottom:14px">${[['blue', '#465bb8'], ['plum', '#8653a8'], ['green', '#39745f'], ['amber', '#975923']].map(([n, c]) => `<button type="button" title="${n}" aria-label="${n} accent" class="theme-swatch ${state.accent === n ? 'selected' : ''}" style="background:${c}" data-action="accent" data-value="${n}"></button>`).join('')}</div>
+    <div class="settings-title">Brand mark style</div>
+    <div class="orb-picker" style="margin-bottom:14px">${BRAND_STYLES.map(([k, l]) => `<button type="button" class="orb-chip ${brand === k ? 'active' : ''}" data-action="brand-logo" data-value="${k}">${l}</button>`).join('')}</div>
+    <div class="settings-title">Focus timer orb</div>
+    <div class="orb-picker" style="margin-bottom:14px">${FOCUS_ORBS.map(([k, l]) => `<button type="button" class="orb-chip ${orb === k ? 'active' : ''}" data-action="focus-orb" data-value="${k}">${l}</button>`).join('')}</div>
+    <div class="settings-title">Background gradient</div>
+    <div class="orb-picker" style="margin-bottom:10px">${BG_PRESETS.map(([k, l]) => `<button type="button" class="orb-chip ${bgStyle === k ? 'active' : ''}" data-action="bg-style" data-value="${k}">${l}</button>`).join('')}</div>
+    ${bgStyle === 'custom' ? `<div class="bg-custom-row"><label class="bg-color-pick"><span>Color 1</span><input type="color" id="bg-c1" value="${esc(s.bgColor1 || '#465bb8')}"></label><label class="bg-color-pick"><span>Color 2</span><input type="color" id="bg-c2" value="${esc(s.bgColor2 || '#33b394')}"></label></div>` : ''}
+    ${bgStyle === 'flat' ? '' : `<label class="bg-intensity-row"><span>Glow intensity</span><input type="range" id="bg-intensity" min="0" max="100" value="${intensity}"><strong id="bg-int-val">${intensity}%</strong></label>`}`;
+}
 function appearanceDialog() {
   const d = $('#task-dialog');
   d.innerHTML = `<div id="appearance-dialog-wrap"><div class="dialog-head"><h2>Appearance</h2><button type="button" class="icon-button" data-close="task-dialog">${ic('close', 17)}</button></div>
-  <div class="dialog-body">
-    <div class="settings-title">Theme</div>
-    <div class="appearance-options" style="margin-bottom:16px"><button type="button" class="soft-button ${state.appearance === 'light' ? 'selected' : ''}" data-action="appearance" data-value="light">Light</button><button type="button" class="soft-button ${state.appearance === 'dark' ? 'selected' : ''}" data-action="appearance" data-value="dark">Dark</button></div>
-    <div class="settings-title">Accent color</div>
-    <div class="theme-row">${[['blue', '#465bb8'], ['plum', '#8653a8'], ['green', '#39745f'], ['amber', '#975923']].map(([n, c]) => `<button type="button" title="${n}" aria-label="${n} accent" class="theme-swatch ${state.accent === n ? 'selected' : ''}" style="background:${c}" data-action="accent" data-value="${n}"></button>`).join('')}</div>
-  </div>
+  <div class="dialog-body">${appearanceControlsHTML()}</div>
   <div class="dialog-foot"><button type="button" class="soft-button" data-close="task-dialog">Done</button></div></div>`;
   if (!d.open) d.showModal();
 }
@@ -1753,6 +1892,7 @@ function soundsDialog() {
       <div class="field"><label for="break-min">Short break</label><input id="break-min" type="number" min="1" max="60" value="${f.shortBreak}"></div>
     </div>
     <div class="field"><label for="focus-sound">Ambient sound</label><select id="focus-sound">${[['off', 'Off'], ['rain', 'Rain'], ['noise', 'Brown noise']].map(([v, l]) => `<option value="${v}" ${(f.sound || 'off') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <div class="field"><label>Timer orb style</label>${orbPickerHTML()}</div>
   </div>
   <div class="dialog-foot"><button type="button" class="soft-button" data-close="task-dialog">Cancel</button><button type="button" class="primary-button" data-action="save-timer-settings">Save timer settings</button></div>`;
   if (!d.open) d.showModal();
@@ -1807,10 +1947,8 @@ function settingsPage() {
       <section class="content-panel">
         <div class="settings-group mobile-only-settings"><div class="settings-title">Tab Bar</div><p class="settings-copy">On phones, choose up to 4 modules to pin in the bottom bar. The rest sit under More.</p>
           <button class="soft-button" data-action="tab-edit-open">${ic('grid', 14)} Customize tab bar</button></div>
-        <div class="settings-group"><div class="settings-title">Appearance</div><p class="settings-copy">Choose light or dark surfaces independently from your accent color.</p>
-          <div class="appearance-options"><button class="soft-button ${state.appearance === 'light' ? 'selected' : ''}" data-action="appearance" data-value="light">Light</button><button class="soft-button ${state.appearance === 'dark' ? 'selected' : ''}" data-action="appearance" data-value="dark">Dark</button></div></div>
-        <div class="settings-group"><div class="settings-title">Accent color</div><p class="settings-copy">Used for active navigation, focus, and primary actions.</p>
-          <div class="theme-row">${[['blue', '#465bb8'], ['plum', '#8653a8'], ['green', '#39745f'], ['amber', '#975923']].map(([n, c]) => `<button title="${n}" aria-label="${n} accent" class="theme-swatch ${state.accent === n ? 'selected' : ''}" style="background:${c}" data-action="accent" data-value="${n}"></button>`).join('')}</div></div>
+        <div class="settings-group"><div class="settings-title">Appearance &amp; Liquid Glass</div><p class="settings-copy">Customize theme, accent, brand mark, timer orb, and ambient background gradients.</p>
+          ${appearanceControlsHTML()}</div>
         <div class="settings-group"><div class="settings-title">Focus timer</div><p class="settings-copy">Choose a gentle rhythm for your focus sessions.</p>
           <div class="field-grid"><div class="field"><label for="focus-min">Focus minutes</label><input id="focus-min" type="number" min="5" max="180" value="${state.focus.minutes}"></div><div class="field"><label for="break-min">Short break</label><input id="break-min" type="number" min="1" max="60" value="${state.focus.shortBreak}"></div></div>
           <button class="soft-button" data-action="save-timer-settings">Save timer settings</button></div>
@@ -1862,13 +2000,40 @@ const PAGE_MAP = {
   widgets: widgetsPage
 };
 
+let lastViewKey = '';
+function focusCapsule() {
+  const f = state.focus;
+  if (ui.module === 'focus') return '';
+  const activeMidSession = f.running || (f.mode === 'Stopwatch' ? (f.stopwatchSeconds || 0) > 0 : (f.seconds > 0 && f.seconds < f.minutes * 60));
+  if (!activeMidSession) return '';
+  const secs = f.mode === 'Stopwatch' ? (f.stopwatchSeconds || 0) : f.seconds;
+  const timeStr = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+  const labelTxt = (f.taskId && getTask(f.taskId)?.title) || presetById(f.presetId)?.name || f.mode || 'Focus';
+  return `<div class="focus-capsule ${f.running ? 'running' : ''}" role="region" aria-label="Active focus timer">
+    <button type="button" class="capsule-main" data-action="capsule-open">
+      <span class="capsule-dot"></span>
+      <span class="capsule-title">${esc(labelTxt)}</span>
+      <span class="capsule-time" id="capsule-time">${timeStr}</span>
+    </button>
+    <button type="button" class="capsule-btn" data-action="timer-toggle">${f.running ? 'Pause' : 'Resume'}</button>
+  </div>`;
+}
+
 function render() {
   document.body.dataset.module = ui.module;
   document.body.dataset.appearance = state.appearance || 'light';
   document.body.dataset.accent = state.accent || 'blue';
+  const amb = ambientVars();
+  document.body.style?.setProperty('--ambient-1', amb.c1);
+  document.body.style?.setProperty('--ambient-2', amb.c2);
+  document.body.style?.setProperty('--ambient-op', String(amb.op));
   try { window.DaymarkBridge?.setAppearance(state.appearance || 'light'); } catch {}
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   if (themeMeta) themeMeta.content = state.appearance === 'dark' ? '#0d0f14' : '#f5f6fa';
+
+  const viewKey = `${ui.module}:${ui.view}:${ui.list || ''}:${ui.tag || ''}`;
+  const viewChanged = viewKey !== lastViewKey;
+  lastViewKey = viewKey;
 
   const showOrganizer = ui.module === 'tasks';
   const showDetail = ui.module === 'tasks' || ui.module === 'habits';
@@ -1879,7 +2044,7 @@ function render() {
       ? `<button class="icon-button" data-module="${ui.module === 'widgets' ? 'settings' : 'tasks'}" aria-label="Back">${ic('arrowLeft', 21)}</button>`
       : '<span class="topbar-left-spacer"></span>';
   const topTitle = ui.module === 'tasks' ? esc(viewTitle()[0]) : '';
-  const shell = `<div class="app-shell ${showOrganizer ? 'with-organizer' : ''} ${showDetail ? 'with-detail' : ''} ${detailOpen ? 'detail-open' : ''}">
+  const shell = `<div class="ambient-canvas" aria-hidden="true"></div><div class="app-shell ${showOrganizer ? 'with-organizer' : ''} ${showDetail ? 'with-detail' : ''} ${detailOpen ? 'detail-open' : ''}">
     ${rail()}
     ${organizer()}
     <main class="main-area">
@@ -1891,7 +2056,8 @@ function render() {
         ${ui.module === 'tasks' ? `<button class="icon-button" data-action="plan-day" aria-label="Plan your day">${ic('bulb', 20)}</button><button class="icon-button ${ui.tasksMenu ? 'active' : ''}" data-action="tasks-menu" aria-label="More options">${ic('moreV', 20)}</button>` : ''}
       </header>
       ${ui.module === 'tasks' ? tasksMenuPop() : ''}
-      <div class="content-wrap">${(PAGE_MAP[ui.module] || tasksPage)()}</div>
+      ${focusCapsule()}
+      <div class="content-wrap ${viewChanged ? 'view-enter' : ''}">${(PAGE_MAP[ui.module] || tasksPage)()}</div>
     </main>
     ${showDetail ? `<aside class="detail-column" aria-label="Detail editor">${detailPanel()}</aside>` : ''}
   </div>${mobileNav()}${quickAddSheet()}${tabEditSheet()}${searchPalette()}`;
@@ -2219,7 +2385,10 @@ function customDialog(kind, item = null) {
       ${habit ? `<div class="field"><label>Short description</label><input name="desc" value="${esc(item?.desc || '')}"></div><div class="field"><label>Group</label><input name="group" value="${esc(item?.group || 'Every day')}" placeholder="e.g. Night"></div>`
       : `<div class="field"><label>Date</label><input type="date" name="date" required value="${esc(item?.date || '')}"></div>
          <div class="field"><label>Default format</label><select name="display">${['days', 'weeks', 'months'].map((x) => `<option ${(item?.display || 'days') === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
-         <div class="field"><label>Photo background (optional)</label><input type="file" name="imageFile" accept="image/*"><input type="hidden" name="imageData" value="${esc(item?.image || '')}"></div>`}
+         <div class="field"><label>Background style</label><div class="cd-preset-row">
+           ${[['auto', 'Auto', 'linear-gradient(135deg,#465bb8,#33b394)'], ...Object.entries(COUNTDOWN_PRESETS).map(([k, v]) => [k, v.label, v.grad]), ['none', 'Plain', 'var(--surface-2)']].map(([k, lbl, bg]) => `<label class="cd-preset-pick"><input type="radio" name="bgPreset" value="${k}" ${(item?.bgPreset || 'auto') === k ? 'checked' : ''}><span style="background:${bg}">${esc(lbl)}</span></label>`).join('')}
+         </div></div>
+         <div class="field"><label>Or upload custom photo</label><input type="file" name="imageFile" accept="image/*"><input type="hidden" name="imageData" value="${esc(item?.image || '')}">${item?.image ? `<button type="button" class="soft-button" style="margin-top:6px;width:max-content" data-action="cd-clear-photo">Remove custom photo</button>` : ''}</div>`}
     </div>
     <div class="dialog-foot">${item && habit ? `<button type="button" class="soft-button danger-text" data-action="delete-habit" data-id="${esc(item.id)}">Delete habit</button>` : ''}${item && !habit ? `<button type="button" class="soft-button" data-action="countdown-archive" data-id="${esc(item.id)}">Archive</button><button type="button" class="soft-button danger-text" data-action="delete-countdown" data-id="${esc(item.id)}">Delete</button>` : ''}<button type="button" class="soft-button" data-close="task-dialog">Cancel</button><button class="primary-button">Save</button></div>
   </form>`;
@@ -2314,6 +2483,7 @@ function toggleDone(id) {
   t.done = !t.done;
   t.completedAt = t.done ? new Date().toISOString() : null;
   if (t.done && t.recurrence) state.tasks.push({ ...t, id: uid(), done: false, completedAt: null, deletedAt: null, due: nextRecurringDate(t), remindedAt: null, order: Date.now() });
+  haptic(t.done ? 'confirm' : 'tick');
   save();
   render();
   toast(t.done ? 'Nice work. Task completed.' : 'Task moved back to your list.');
@@ -2431,7 +2601,7 @@ document.addEventListener('click', (e) => {
     case 'filter-clear': ui.filter = null; $('#task-dialog').open && $('#task-dialog').close(); render(); return;
     case 'countdown-cycle': { const c = state.countdowns.find((x) => x.id === id); if (c) { ui.countdownFormat[id] = nextCountdownMode(c); save(false, false); render(); } return; }
     case 'delete-countdown': { const wasArchived = !!$('#countdown-archived-wrap'); state.countdowns = state.countdowns.filter((c) => c.id !== id); save(); const dlg = $('#task-dialog'); if (dlg?.open) dlg.close(); render(); if (wasArchived) countdownArchivedDialog(); toast('Countdown removed.'); return; }
-    case 'habit': { const h = state.habits.find((x) => x.id === id); if (h) { h.log = h.log || {}; const on = !h.log[target.dataset.date]; h.log[target.dataset.date] = on; if (on) playHabitChime(); save(); render(); } return; }
+    case 'habit': { const h = state.habits.find((x) => x.id === id); if (h) { h.log = h.log || {}; const on = !h.log[target.dataset.date]; h.log[target.dataset.date] = on; if (on) { playHabitChime(); haptic('confirm'); } else haptic('tick'); save(); render(); } return; }
     case 'habit-select': ui.habitSelected = ui.habitSelected === id ? null : id; render(); return;
     case 'habit-open-day': ui.calendarDate = target.dataset.date; ui.calendarView = 'day'; ui.module = 'calendar'; render(); return;
     case 'habit-week': { const v = target.dataset.value; ui.habitWeek = v === '0' ? 0 : ui.habitWeek + Number(v); render(); return; }
@@ -2455,6 +2625,11 @@ document.addEventListener('click', (e) => {
     case 'timer-mode': stopAmbient(); state.focus.mode = target.dataset.mode; state.focus.presetId = null; state.focus.running = false; delete state.focus.endsAt; if (ui.timer) clearInterval(ui.timer); ui.timer = null; state.focus.seconds = state.focus.minutes * 60; state.focus.stopwatchSeconds = 0; ui.focusMenu = false; save(); render(); return;
     case 'save-focus-duration': { stopAmbient(); const minutes = clamp(Number($('#focus-duration')?.value) || 25, 5, 180); state.focus.minutes = minutes; state.focus.seconds = minutes * 60; state.focus.running = false; delete state.focus.endsAt; if (ui.timer) clearInterval(ui.timer); ui.timer = null; save(); render(); return; }
     case 'save-timer-settings': state.focus.minutes = clamp(Number($('#focus-min')?.value) || 25, 5, 180); state.focus.shortBreak = clamp(Number($('#break-min')?.value) || 5, 1, 60); if (state.focus.mode !== 'Stopwatch') state.focus.seconds = state.focus.minutes * 60; save(); { const dlg = $('#task-dialog'); if (dlg?.open) dlg.close(); } render(); toast('Focus timer settings saved.'); return;
+    case 'focus-orb': state.settings.focusOrb = target.dataset.value; save(); render(); return;
+    case 'brand-logo': state.settings.brandLogo = target.dataset.value; save(); render(); if ($('#appearance-dialog-wrap')) appearanceDialog(); return;
+    case 'bg-style': state.settings.bgStyle = target.dataset.value; save(); render(); if ($('#appearance-dialog-wrap')) appearanceDialog(); return;
+    case 'capsule-open': ui.module = 'focus'; render(); return;
+    case 'cd-clear-photo': { const f = $('#custom-form'); if (f) { const hid = f.querySelector('[name="imageData"]'); if (hid) hid.value = ''; f.querySelector('.countdown-photo-preview')?.remove(); target.remove(); } return; }
     case 'appearance': state.appearance = target.dataset.value; save(); render(); if ($('#appearance-dialog-wrap')) appearanceDialog(); return;
     case 'accent': state.accent = target.dataset.value; save(); render(); if ($('#appearance-dialog-wrap')) appearanceDialog(); return;
     case 'sync-disconnect': window.DaymarkCloud.clearPassword(); localStorage.removeItem('daymark-sync-revision'); localStorage.removeItem('daymark-cloud-dirty'); setSyncState('local'); render(); if ($('#sync-dialog-wrap')) syncDialog(); toast('Private sync disconnected on this device.'); return;
@@ -2701,7 +2876,7 @@ document.addEventListener('submit', async (e) => {
       let image = String(fd.get('imageData') || item?.image || '');
       const file = fd.get('imageFile');
       if (!image && file?.size) image = await readImage(file, 1200);
-      const values = { name, date: String(fd.get('date') || ''), display: String(fd.get('display') || 'days'), image };
+      const values = { name, date: String(fd.get('date') || ''), display: String(fd.get('display') || 'days'), bgPreset: String(fd.get('bgPreset') || 'auto'), image };
       if (item) Object.assign(item, values); else state.countdowns.push({ id: uid(), ...values, archivedAt: null });
     }
     save(); $('#task-dialog').close(); render(); toast(kind === 'habit' ? 'Habit saved.' : 'Countdown saved.'); return;
@@ -2777,6 +2952,18 @@ document.addEventListener('change', async (e) => {
 let richSaveTimer;
 document.addEventListener('input', (e) => {
   const el = e.target;
+  if (el.id === 'bg-c1' || el.id === 'bg-c2' || el.id === 'bg-intensity') {
+    state.settings = state.settings || {};
+    if (el.id === 'bg-c1') state.settings.bgColor1 = el.value;
+    if (el.id === 'bg-c2') state.settings.bgColor2 = el.value;
+    if (el.id === 'bg-intensity') { state.settings.bgIntensity = Number(el.value); const v = $('#bg-int-val'); if (v) v.textContent = `${el.value}%`; }
+    const amb = ambientVars();
+    document.body.style.setProperty('--ambient-1', amb.c1);
+    document.body.style.setProperty('--ambient-2', amb.c2);
+    document.body.style.setProperty('--ambient-op', String(amb.op));
+    clearTimeout(richSaveTimer); richSaveTimer = setTimeout(() => save(), 500);
+    return;
+  }
   if (ui.quickAdd && el.closest?.('#qa-form')) {
     if (el.name === 'title') ui.quickAdd.title = el.value;
     if (el.name === 'description') ui.quickAdd.description = el.value;
@@ -2858,16 +3045,19 @@ document.addEventListener('pointermove', (e) => {
   swipe.dx = clamp(dx, -120, 120);
   swipe.row.style.transform = `translateX(${swipe.dx}px)`;
   swipe.row.classList.add('swiping');
+  const wrap = swipe.row.closest('.task-swipe');
+  if (wrap) { wrap.classList.toggle('swipe-r', swipe.dx > 20); wrap.classList.toggle('swipe-l', swipe.dx < -20); }
 }, { passive: true });
 document.addEventListener('pointerup', () => {
   if (!swipe) return; clearTimeout(pressTimer);
   const s = swipe; swipe = null; if (!s.row) return;
   s.row.style.transform = ''; s.row.classList.remove('swiping');
+  s.row.closest('.task-swipe')?.classList.remove('swipe-r', 'swipe-l');
   if (s.axis !== 'x' || !s.moved) return;
   suppressClickUntil = Date.now() + 500;
-  if (s.dx > 60) toggleDone(s.id); else if (s.dx < -60) taskActions(s.id);
+  if (s.dx > 60) toggleDone(s.id); else if (s.dx < -60) { haptic('tick'); taskActions(s.id); }
 });
-document.addEventListener('pointercancel', () => { if (!swipe) return; if (swipe.row) { swipe.row.style.transform = ''; swipe.row.classList.remove('swiping'); } swipe = null; clearTimeout(pressTimer); });
+document.addEventListener('pointercancel', () => { if (!swipe) return; if (swipe.row) { swipe.row.style.transform = ''; swipe.row.classList.remove('swiping'); swipe.row.closest('.task-swipe')?.classList.remove('swipe-r', 'swipe-l'); } swipe = null; clearTimeout(pressTimer); });
 
 /* Drag to reorder tasks inside the current list. */
 let dragId = null, dragKind = null;
@@ -3128,7 +3318,9 @@ function tick() {
   if (!f.running) return;
   if (f.mode === 'Stopwatch') {
     f.stopwatchSeconds = (f.stopwatchSeconds || 0) + 1;
-    const el = $('#timer'); if (el) el.textContent = `${String(Math.floor(f.stopwatchSeconds / 60)).padStart(2, '0')}:${String(f.stopwatchSeconds % 60).padStart(2, '0')}`;
+    const tStr = `${String(Math.floor(f.stopwatchSeconds / 60)).padStart(2, '0')}:${String(f.stopwatchSeconds % 60).padStart(2, '0')}`;
+    const el = $('#timer'); if (el) el.textContent = tStr;
+    const cap = $('#capsule-time'); if (cap) cap.textContent = tStr;
     const hand = $('#tick-hand'); if (hand) hand.setAttribute('transform', `rotate(${(f.stopwatchSeconds % 60) * 6} 150 150)`);
     save(false, false); return;
   }
@@ -3139,17 +3331,29 @@ function tick() {
     f.records = f.records || [];
     f.records.push({ id: uid(), mode: 'Focus', minutes: f.minutes, at: new Date().toISOString(), taskTitle: getTask(f.taskId)?.title || '', presetId: f.presetId || null, presetName: presetById(f.presetId)?.name || '' });
     if (ui.timer) clearInterval(ui.timer); ui.timer = null;
+    haptic('confirm');
     toast('Focus session complete. Take a short break.');
     if (remindersEnabled() && 'Notification' in window && Notification.permission === 'granted') new Notification('Daymark focus', { body: 'Your focus session is complete.' });
     save(); render(); return;
   }
   save(false, false);
-  const el = $('#timer'); if (el) el.textContent = `${String(Math.floor(f.seconds / 60)).padStart(2, '0')}:${String(f.seconds % 60).padStart(2, '0')}`;
+  const tStr = `${String(Math.floor(f.seconds / 60)).padStart(2, '0')}:${String(f.seconds % 60).padStart(2, '0')}`;
+  const el = $('#timer'); if (el) el.textContent = tStr;
+  const cap = $('#capsule-time'); if (cap) cap.textContent = tStr;
+  const total = f.minutes * 60;
+  const pct = clamp(1 - f.seconds / total, 0, 1);
   const ring = $('.ring-fill');
-  if (ring) { const total = f.minutes * 60; const pct = clamp(1 - f.seconds / total, 0, 1); const circ = 2 * Math.PI * 130; ring.setAttribute('stroke-dashoffset', String(circ * (1 - pct))); }
+  if (ring) { const r = 136, circ = 2 * Math.PI * r; ring.setAttribute('stroke-dashoffset', String(circ * (1 - pct))); }
+  const comet = $('#focus-comet');
+  if (comet) { const r = 136, a = (pct * 360 - 90) * Math.PI / 180; comet.setAttribute('cx', (150 + r * Math.cos(a)).toFixed(1)); comet.setAttribute('cy', (150 + r * Math.sin(a)).toFixed(1)); }
+  const orbSub = $('#orb-sub'); if (orbSub) orbSub.textContent = `${Math.round((1 - pct) * 100)}% · Remaining`;
+  const liq = $('#liquid-level'); if (liq) liq.style.height = `${clamp((1 - pct) * 100, 4, 96)}%`;
+  const dialTicks = $$('.dial-tick');
+  if (dialTicks.length) { const lit = Math.round((1 - pct) * 60); dialTicks.forEach((tk, idx) => tk.classList.toggle('lit', idx < lit)); }
 }
 function toggleTimer() {
   state.focus.running = !state.focus.running;
+  haptic('tick');
   if (state.focus.running && state.focus.mode !== 'Stopwatch') {
     if (!state.focus.seconds) state.focus.seconds = state.focus.minutes * 60;
     state.focus.endsAt = Date.now() + state.focus.seconds * 1000;

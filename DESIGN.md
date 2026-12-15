@@ -14,6 +14,9 @@ colors:
   text: "#202334"
   muted: "#70758b"
   border: "#e7e8ef"
+  glass: "rgba(255, 255, 255, 0.74)"
+  glass-dark: "rgba(21, 24, 34, 0.68)"
+  glass-edge: "rgba(255, 255, 255, 0.72)"
 typography:
   display:
     fontFamily: "Newsreader, Georgia, serif"
@@ -49,14 +52,16 @@ components:
 
 ## Overview
 
-Material You is the confirmed visual reference: tonal surfaces, rounded geometry, personal accent colors, and a clean, calm workspace. Editorial serif headings add a distinct voice; dark appearance uses smoked translucent surfaces and soft blur. This is an operating interface, so visual character supports scanning and quick task actions. Desktop keeps navigation visible beside the task workspace; narrow screens move navigation to a bottom bar and reveal the side menu on demand.
+Daymark pairs Material You tonal warmth with an Obsidian-inspired **Liquid Glass** layer (`--glass`, `--glass-edge`, subtle specular top rims, and an ambient two-radial background canvas). Editorial serif headings (`Newsreader`) add warmth and distinction; dark appearance uses deep translucent surfaces and soft blur. This is an operating interface, so visual character supports scanning and quick task actions. Desktop keeps the slim icon rail, task organizer, main list, and detail inspector side by side; narrow screens move navigation into a floating Liquid Glass bottom pill beside the quick-add FAB.
 
 **Key Characteristics:**
 
-- Blue is the default accent; plum, green, and amber are alternatives.
-- Light or dark appearance is independent from accent color.
-- Task rows use compact metadata and quiet separators.
-- Rounded controls, modest borders, tonal layering, and limited frosted surfaces establish hierarchy.
+- **Brand Logo (Option C — Horizon Sun + Check):** A clean 192×192 vector mark with zero rays (`icon.svg`, `assets/lawnicons/daymark.svg`, and Android `<adaptive-icon>` with `<monochrome>`), plus 4 selectable in-app icon styles (`filled`, `midnight`, `light`, `outline`).
+- **Ambient Background Canvas:** `.ambient-canvas` renders two soft drifting radial gradients controlled by `--ambient-1`, `--ambient-2`, and `--ambient-op`, customizable across 7 presets (`adaptive`, `mesh`, `dawn`, `nebula`, `sage`, `flat`, `custom`) with dual custom color pickers and a glow intensity slider.
+- **Customizable Focus Timer Orbs:** Four selectable timer styles (`lens` Liquid Glass Lens + comet hairline, `orb` Borderless Glass Orb, `dial` 60-tick Precision Dial, and `liquid` Liquid Fill Vessel).
+- **Countdown Backgrounds:** Built-in SVG artwork presets (`celebration`, `horizon`, `midnight`, `aurora`, `ember`, `none`) with automatic keyword matching (`auto`) plus optional user photo upload.
+- **Liquid Glass Hero Type & Motion:** Subtle hero gradient treatment (`.hero-glass-text`) is reserved for `.page-title` and active `.timer` readouts, while task bodies stay high-contrast solid ink. Navigation transitions apply a brief 220ms `blur-enter` reveal (`prefers-reduced-motion` clears all blur filters).
+- **Live Focus Capsule:** When a timer is active or paused outside the Focus view, a compact frosted pill stays pinned at the top of the workspace with a quick Pause/Resume toggle and jump-back action.
 
 ## Colors
 

@@ -55,20 +55,26 @@ class MainActivity : Activity() {
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) { syncIntoPage() }
         }
+        val container = android.widget.FrameLayout(this).apply {
+            addView(web, android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT
+            ))
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            window.setDecorFitsSystemWindows(true)
-            web.setOnApplyWindowInsetsListener { v, insets ->
+            window.setDecorFitsSystemWindows(false)
+            container.setOnApplyWindowInsetsListener { v, insets ->
                 val bars = insets.getInsets(WindowInsets.Type.systemBars())
                 val ime = insets.getInsets(WindowInsets.Type.ime())
-                v.setPadding(bars.left, 0, bars.right, maxOf(bars.bottom, ime.bottom))
-                insets
+                v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+                WindowInsets.CONSUMED
             }
         } else {
             @Suppress("DEPRECATION")
             run { window.decorView.systemUiVisibility = 0 }
         }
-        setContentView(web)
-        web.requestApplyInsets()
+        setContentView(container)
+        container.requestApplyInsets()
         web.loadUrl("file:///android_asset/www/index.html")
     }
     private fun syncIntoPage() {

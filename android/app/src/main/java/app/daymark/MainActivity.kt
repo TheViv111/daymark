@@ -57,6 +57,12 @@ class MainActivity : Activity() {
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             window.setDecorFitsSystemWindows(true)
+            web.setOnApplyWindowInsetsListener { v, insets ->
+                val bars = insets.getInsets(WindowInsets.Type.systemBars())
+                val ime = insets.getInsets(WindowInsets.Type.ime())
+                v.setPadding(bars.left, 0, bars.right, maxOf(bars.bottom, ime.bottom))
+                insets
+            }
         } else {
             @Suppress("DEPRECATION")
             run { window.decorView.systemUiVisibility = 0 }

@@ -2057,11 +2057,24 @@ function tabEditSheet() {
 /* Keyboard-docked quick-add sheet (mobile Tasks FAB). State lives in ui.quickAdd so
    popovers can re-render without losing typed text. */
 const QA_PRIORITY = [['high', 'High', '#bc5668'], ['medium', 'Medium', '#b66b34'], ['low', 'Low', '#465bb8'], ['', 'None', '#39745f']];
+function syncKeyboardOffset() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const offset = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+  document.documentElement.style.setProperty('--kb-offset', `${offset}px`);
+}
+if (typeof window !== 'undefined' && window.visualViewport) {
+  window.visualViewport.addEventListener('resize', syncKeyboardOffset);
+  window.visualViewport.addEventListener('scroll', syncKeyboardOffset);
+}
+
 function openQuickAdd(preset = {}) {
   ui.quickAdd = { title: '', description: '', due: preset.due || '', time: preset.time || '', priority: '', tags: [], list: preset.list || defaultListName() || ui.list || state.lists[0]?.name || 'Personal', sectionId: preset.sectionId || null, type: 'task', image: '' };
   ui.qaMenu = null; ui.mobileMore = false; ui.tasksMenu = false;
   render();
-  requestAnimationFrame(() => requestAnimationFrame(() => { const el = $('#qa-form [name="title"]'); if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(el.value.length, el.value.length); } catch {} } }));
+  syncKeyboardOffset();
+  const el = $('#qa-form [name="title"]');
+  if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(el.value.length, el.value.length); } catch {} }
 }
 function closeQuickAdd() { ui.quickAdd = null; ui.qaMenu = null; render(); }
 function renderQa(focusName = 'title') {

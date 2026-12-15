@@ -3,7 +3,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 import java.util.Properties as JavaProperties
 
 val signingProps = JavaProperties()
-val signingFile = file(System.getenv("DAYMARK_SIGNING_FILE") ?: "C:/Users/ADMIN/.daymark-signing/daymark.properties")
+val signingFile = file(System.getenv("DAYMARK_SIGNING_FILE") ?: "${System.getProperty("user.home")}/.daymark-signing/daymark.properties")
 if (signingFile.exists()) signingFile.inputStream().use { signingProps.load(it) }
 val hasSigning = signingProps.containsKey("storePassword")
 

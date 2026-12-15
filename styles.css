@@ -884,7 +884,7 @@ dialog[open] { animation: dialog-in .2s ease-out; }
   .tab-edit-row > .soft-button { margin-left: auto; flex: none; }
   .tab-edit-row > .tab-edit-badge + .soft-button { margin-left: 8px; }
   .qa-backdrop { position: fixed; inset: 0; z-index: 57; background: rgba(11, 13, 22, .42); }
-  .qa-sheet { position: fixed; left: 0; right: 0; bottom: var(--kb-offset, 0px); max-height: calc(100dvh - var(--kb-offset, 0px) - 24px); overflow-y: auto; z-index: 58; background: var(--surface); border-top: 1px solid var(--line); border-radius: 20px 20px 0 0; padding: 14px 16px calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -12px 40px rgba(15, 18, 35, .25); animation: sheet-in .24s cubic-bezier(.2, .7, .2, 1); }
+  .qa-sheet { position: fixed; left: 0; right: 0; bottom: var(--kb-offset, 0px); overflow: visible; z-index: 58; background: var(--surface); border-top: 1px solid var(--line); border-radius: 20px 20px 0 0; padding: 14px 16px calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -12px 40px rgba(15, 18, 35, .25); animation: sheet-in .24s cubic-bezier(.2, .7, .2, 1); }
   .qa-sheet input[name="title"] { width: 100%; border: 0; outline: none; background: transparent; font-size: 17px; font-weight: 600; color: var(--text); padding: 4px 2px; font-family: inherit; }
   .qa-sheet textarea[name="description"] { width: 100%; border: 0; outline: none; background: transparent; resize: none; font-size: 14px; color: var(--muted); padding: 2px; min-height: 40px; font-family: inherit; }
   .qa-sheet ::placeholder { color: var(--muted); }

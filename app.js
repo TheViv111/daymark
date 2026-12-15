@@ -760,13 +760,40 @@ function habitManagePage() {
 function habitSettingsPage() {
   const hs = state.settings.habitSettings || {};
   const toggleRow = (key, label, help) => { const on = hs[key] !== false; return `<div class="manage-row habit-set-row"><span class="habit-set-main"><span class="manage-name">${label}</span>${help ? `<small>${help}</small>` : ''}</span><button type="button" class="soft-button ${on ? 'selected' : ''}" data-action="habit-setting-toggle" data-value="${key}" aria-pressed="${on}">${on ? 'On' : 'Off'}</button></div>`; };
+  const ringLabel = hs.ringtone || 'Default';
   return `<div class="mob-head"><button class="icon-button" data-action="habit-sub-close" aria-label="Back">${ic('arrowLeft', 20)}</button><span class="mob-head-title">Habit Settings</span></div>
   <section class="cal-card habit-settings-card">
-    <button class="habit-set-rowline" data-action="habit-ring"><span class="habit-set-main"><span class="manage-name">Habit Ringtone</span><small>Default</small></span>${ic('right', 16)}</button>
+    <button class="habit-set-rowline" data-action="habit-ring"><span class="habit-set-main"><span class="manage-name">Habit Ringtone</span><small>${esc(ringLabel)}</small></span>${ic('right', 16)}</button>
     ${toggleRow('sortByCheckinStatus', 'Sort by Check-in Status', 'Unchecked habits appear at the top of the list')}
     <button class="habit-set-rowline" data-action="habit-manage-sections"><span class="habit-set-main"><span class="manage-name">Manage Section</span><small>Add, rename or remove sections</small></span>${ic('right', 16)}</button>
     ${toggleRow('showInToday', 'Show in “Today” &amp; “Next 7 days”', '')}
   </section>`;
+}
+function playHabitChime(name) {
+  const mode = name || state.settings?.habitSettings?.ringtone || 'Default';
+  if (mode === 'Silent') return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const ctx = new AC(), osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = mode === 'Bell' ? 'triangle' : 'sine';
+    const freqs = mode === 'Soft chime' ? [523.25, 659.25] : mode === 'Bell' ? [783.99, 1046.5] : [587.33, 880];
+    osc.frequency.setValueAtTime(freqs[0], ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(freqs[1], ctx.currentTime + 0.09);
+    g.gain.setValueAtTime(0.08, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.28);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.3);
+    setTimeout(() => ctx.close().catch(() => {}), 350);
+  } catch {}
+}
+function habitRingDialog() {
+  const d = $('#task-dialog');
+  const current = state.settings?.habitSettings?.ringtone || 'Default';
+  const opts = ['Default', 'Soft chime', 'Bell', 'Silent'];
+  d.innerHTML = `<div class="dialog-head"><h2>Habit Ringtone</h2><button type="button" class="icon-button" data-close="task-dialog">${ic('close', 17)}</button></div>
+  <div class="dialog-body action-list">${opts.map((o) => `<button type="button" class="action-row ${current === o ? 'active' : ''}" data-action="habit-ring-pick" data-value="${o}"><span>${o}</span>${current === o ? `<span class="qa-check">${ic('check', 16)}</span>` : ''}</button>`).join('')}</div>
+  <div class="dialog-foot"><button type="button" class="soft-button" data-close="task-dialog">Done</button></div>`;
+  if (!d.open) d.showModal();
 }
 function habitJumpDialog() {
   const d = $('#task-dialog');
@@ -2306,6 +2333,7 @@ document.addEventListener('click', (e) => {
       save(); render(); toast(t.type === 'note' ? 'Saved as a note.' : 'Converted to a task.'); return;
     }
     case 'delete': deleteTask(id); const td = $('#task-dialog'); if (td?.open) td.close(); return;
+    case 'delete-check': { const t = getTask(id), i = Number(target.dataset.index); if (t?.checks?.[i]) { t.checks.splice(i, 1); save(); render(); } return; }
     case 'restore': { const t = getTask(id); if (t) { t.deletedAt = null; save(); render(); toast('Task restored.'); } return; }
     case 'purge': purgeTask(id); return;
     case 'a-toggle': $('#task-dialog').close(); toggleDone(id); return;
@@ -2332,7 +2360,7 @@ document.addEventListener('click', (e) => {
     case 'filter-clear': ui.filter = null; $('#task-dialog').open && $('#task-dialog').close(); render(); return;
     case 'countdown-cycle': { const c = state.countdowns.find((x) => x.id === id); if (c) { ui.countdownFormat[id] = nextCountdownMode(c); save(false, false); render(); } return; }
     case 'delete-countdown': { const wasArchived = !!$('#countdown-archived-wrap'); state.countdowns = state.countdowns.filter((c) => c.id !== id); save(); const dlg = $('#task-dialog'); if (dlg?.open) dlg.close(); render(); if (wasArchived) countdownArchivedDialog(); toast('Countdown removed.'); return; }
-    case 'habit': { const h = state.habits.find((x) => x.id === id); if (h) { h.log = h.log || {}; h.log[target.dataset.date] = !h.log[target.dataset.date]; save(); render(); } return; }
+    case 'habit': { const h = state.habits.find((x) => x.id === id); if (h) { h.log = h.log || {}; const on = !h.log[target.dataset.date]; h.log[target.dataset.date] = on; if (on) playHabitChime(); save(); render(); } return; }
     case 'habit-select': ui.habitSelected = ui.habitSelected === id ? null : id; render(); return;
     case 'habit-open-day': ui.calendarDate = target.dataset.date; ui.calendarView = 'day'; ui.module = 'calendar'; render(); return;
     case 'habit-week': { const v = target.dataset.value; ui.habitWeek = v === '0' ? 0 : ui.habitWeek + Number(v); render(); return; }
@@ -2390,7 +2418,12 @@ document.addEventListener('click', (e) => {
     case 'habit-archive': { const h = state.habits.find((x) => x.id === id); if (h) { h.archivedAt = new Date().toISOString(); save(); render(); toast('Habit archived.'); } return; }
     case 'habit-restore': { const h = state.habits.find((x) => x.id === id); if (h) { h.archivedAt = null; save(); render(); toast('Habit restored.'); } return; }
     case 'habit-share': download(JSON.stringify({ exportedAt: new Date().toISOString(), habits: state.habits.map((h) => ({ name: h.name, group: h.group, totalDays: habitTotal(h), streak: habitStreak(h), archived: !!h.archivedAt })) }, null, 2), 'daymark-habits.json', 'application/json'); toast('Habit statistics downloaded.'); return;
-    case 'habit-ring': toast('Check-ins use your app sounds — no separate habit ringtone yet.'); return;
+    case 'habit-ring': habitRingDialog(); return;
+    case 'habit-ring-pick': {
+      state.settings.habitSettings = state.settings.habitSettings || {};
+      state.settings.habitSettings.ringtone = target.dataset.value;
+      save(); playHabitChime(target.dataset.value); habitRingDialog(); render(); return;
+    }
     case 'habit-manage-sections': manageSectionsDialog(); return;
     case 'habit-section-rename': { const old = target.dataset.name; const val = (target.closest('.manage-row')?.querySelector('input')?.value || '').trim(); if (val && val !== old) { state.habits.forEach((h) => { if ((h.group || 'Every day') === old) h.group = val; }); if (ui.habitCollapsed[old]) { ui.habitCollapsed[val] = true; delete ui.habitCollapsed[old]; } save(); } render(); manageSectionsDialog(); return; }
     case 'habit-section-delete': { const name = target.dataset.name; const names = [...new Set(state.habits.map((h) => h.group || 'Every day'))]; const fb = names.find((n) => n !== name) || 'Every day'; state.habits.forEach((h) => { if ((h.group || 'Every day') === name) h.group = fb; }); delete ui.habitCollapsed[name]; save(); render(); manageSectionsDialog(); return; }
@@ -2425,7 +2458,7 @@ document.addEventListener('click', (e) => {
     case 'qa-convert': ui.quickAdd.type = ui.quickAdd.type === 'note' ? 'task' : 'note'; ui.qaMenu = null; renderQa(); return;
     case 'qa-clear-image': ui.quickAdd.image = ''; renderQa(); return;
     case 'qa-fullscreen': { const qa = ui.quickAdd; ui.quickAdd = null; ui.qaMenu = null; render(); taskDialog(null, { title: qa.title, type: qa.type, list: qa.list, sectionId: qa.sectionId, tags: [...qa.tags], due: qa.due, time: qa.time, priority: qa.priority, description: qa.description, image: qa.image }); return; }
-    case 'qa-settings': toast('Quick-add defaults will live in Settings soon.'); return;
+    case 'qa-settings': ui.quickAdd = null; ui.qaMenu = null; render(); generalDialog(); return;
     case 'tasks-menu': ui.tasksMenu = !ui.tasksMenu; render(); return;
     case 'tasks-menu-close': ui.tasksMenu = false; render(); return;
     case 'tab-edit-open': ui.tabEdit = true; ui.mobileMore = false; render(); return;
@@ -2666,8 +2699,19 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.target.classList?.contains('tag-input') && e.key === 'Enter') { e.preventDefault(); addTagToTask(e.target.dataset.id, e.target.value.trim()); e.target.value = ''; }
   if (e.target.dataset?.rich === 'title' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
+  if (e.target.dataset?.action === 'rename-section' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
 });
-document.addEventListener('blur', (e) => { if (e.target.dataset?.rich) save(); }, true);
+document.addEventListener('blur', (e) => {
+  if (e.target.dataset?.rich) save();
+  if (e.target.dataset?.action === 'rename-section') {
+    const list = getList(e.target.dataset.name);
+    const sec = list?.sections?.find((s) => s.id === e.target.dataset.id);
+    if (!sec) return;
+    const next = e.target.innerText.trim();
+    if (next && next !== sec.name) { sec.name = next; save(); render(); }
+    else if (!next) e.target.textContent = sec.name;
+  }
+}, true);
 
 function addTagToTask(id, name) {
   if (!name) return;

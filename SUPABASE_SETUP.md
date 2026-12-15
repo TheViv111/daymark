@@ -4,7 +4,7 @@ Daymark stores its working data locally and uses Supabase only when a sync passw
 
 ## One-time project setup
 
-1. In the linked Supabase project, open **SQL Editor** and run `supabase/migrations/202612120001_daymark_workspaces.sql`.
+1. In the linked Supabase project, open **SQL Editor** and run `supabase/migrations/202612120001_daymark_workspaces.sql`, followed by `supabase/migrations/202612150001_harden_sync_gate.sql`.
 2. Create a long random password for your own devices. Use at least 32 random characters and keep it private.
 3. In SQL Editor, run this statement after replacing the quoted placeholder with that password:
 

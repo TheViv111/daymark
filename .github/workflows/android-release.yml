@@ -1,0 +1,84 @@
+name: Release Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Verify package.json and Gradle versions match
+        id: ver
+        run: |
+          pkg_ver=$(node -p "require('./package.json').version")
+          gradle_ver=$(grep -oP 'versionName = "\K[^"]+' android/app/build.gradle.kts)
+          gradle_code=$(grep -oP 'versionCode = \K\d+' android/app/build.gradle.kts)
+          echo "package.json=$pkg_ver, build.gradle.kts=$gradle_ver ($gradle_code)"
+          if [ "$pkg_ver" != "$gradle_ver" ]; then
+            echo "::error::Version mismatch: package.json ($pkg_ver) != build.gradle.kts ($gradle_ver)"
+            exit 1
+          fi
+          echo "name=$gradle_ver" >> "$GITHUB_OUTPUT"
+          echo "code=$gradle_code" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare release signing keystore
+        run: |
+          if [ -z "${{ secrets.DAYMARK_KEYSTORE_BASE64 }}" ]; then
+            echo "::error::DAYMARK_KEYSTORE_BASE64 secret is required for signed release builds."
+            exit 1
+          fi
+          echo "${{ secrets.DAYMARK_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/daymark-release.jks"
+          cat <<EOF > "$RUNNER_TEMP/daymark.properties"
+          storeFile=$RUNNER_TEMP/daymark-release.jks
+          storePassword=${{ secrets.DAYMARK_STORE_PASSWORD }}
+          keyAlias=${{ secrets.DAYMARK_KEY_ALIAS }}
+          keyPassword=${{ secrets.DAYMARK_KEY_PASSWORD }}
+          EOF
+          echo "DAYMARK_SIGNING_FILE=$RUNNER_TEMP/daymark.properties" >> "$GITHUB_ENV"
+
+      - name: Build signed release APK
+        run: gradle -p android app:assembleRelease
+
+      - name: Verify APK signature and metadata
+        run: |
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -E "package:|sdkVersion:|application-label:"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daymark-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+      - name: Attach APK to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          apk_name="Daymark-${{ steps.ver.outputs.name }}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$apk_name"
+          gh release upload "${GITHUB_REF_NAME}" "$apk_name" --clobber \
+            || gh release create "${GITHUB_REF_NAME}" "$apk_name" \
+              --title "Daymark ${{ steps.ver.outputs.name }}" \
+              --notes "Signed Android release APK (${{ steps.ver.outputs.name }}, code ${{ steps.ver.outputs.code }})."
+
+      - name: Clean up signing secrets
+        if: always()
+        run: rm -f "$RUNNER_TEMP/daymark-release.jks" "$RUNNER_TEMP/daymark.properties"

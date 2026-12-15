@@ -1,0 +1,32 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/calendar_weekly_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:background="@drawable/widget_surface">
+    <TextView
+        android:id="@+id/calendar_weekly_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingBottom="4dp"
+        android:text="This Week"
+        android:textColor="#F2F0F7"
+        android:textSize="16sp"
+        android:textStyle="bold"/>
+    <TextView
+        android:id="@+id/calendar_weekly_range"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#A0A0B8"
+        android:textSize="12sp"
+        android:paddingBottom="8dp"/>
+    <ListView
+        android:id="@+id/calendar_weekly_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="#24FFFFFF"
+        android:dividerHeight="1dp"
+        android:scrollbars="vertical"/>
+</LinearLayout>

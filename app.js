@@ -145,6 +145,8 @@ function migrate(data) {
   next.habits = next.habits.map((h) => ({ id: h.id || uid(), name: h.name || '', desc: h.desc || '', icon: h.icon || 'habit', group: h.group || 'Every day', color: h.color || '', log: h.log || {}, archivedAt: h.archivedAt || null }));
   // Drop list entries that only existed to hold demo tasks.
   next.lists = next.lists.filter((l) => !((l.name === 'Work' || l.name === 'Learning') && !next.tasks.some((t) => t.list === l.name) && l.sections.length === 0));
+  next.schemaVersion = 2;
+  next.updatedAt = data?.updatedAt || new Date().toISOString();
   return next;
 }
 
@@ -154,16 +156,60 @@ try { state = migrate(JSON.parse(localStorage.getItem('daymark-data') || '{}'));
 state.appearance = state.appearance || 'light';
 state.accent = state.accent || 'blue';
 
+const syncMeta = () => ({
+  status: localStorage.getItem('daymark-sync-status') || (window.DaymarkCloud?.hasPassword() ? 'idle' : 'local'),
+  dirty: localStorage.getItem('daymark-cloud-dirty') === '1',
+  revision: Number(localStorage.getItem('daymark-sync-revision')) || null,
+  lastSync: localStorage.getItem('daymark-last-sync') || '',
+  lastError: localStorage.getItem('daymark-last-sync-error') || ''
+});
+function setSyncState(status, error = '') {
+  localStorage.setItem('daymark-sync-status', status);
+  if (error) localStorage.setItem('daymark-last-sync-error', error);
+  else localStorage.removeItem('daymark-last-sync-error');
+}
+function syncStatusLabel() {
+  if (!window.DaymarkCloud?.hasPassword()) return 'Local only';
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'Offline';
+  const m = syncMeta();
+  if (m.status === 'syncing') return 'Syncing…';
+  if (m.status === 'conflict') return 'Conflict';
+  if (m.status === 'error') return 'Sync error';
+  if (m.dirty) return 'Pending sync';
+  return 'Synced';
+}
+
 let cloudSaveTimer;
 function queueCloudSave() {
   if (!window.DaymarkCloud?.hasPassword()) return;
   clearTimeout(cloudSaveTimer);
   localStorage.setItem('daymark-cloud-dirty', '1');
-  cloudSaveTimer = setTimeout(() => window.DaymarkCloud.write(state)
-    .then(() => { localStorage.setItem('daymark-last-sync', new Date().toISOString()); localStorage.removeItem('daymark-cloud-dirty'); })
-    .catch((e) => { console.warn('Daymark cloud sync failed', e); toast('Saved locally. Cloud sync failed; check Settings.'); }), 900);
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) { setSyncState('offline'); return; }
+  cloudSaveTimer = setTimeout(async () => {
+    setSyncState('syncing');
+    try {
+      const expected = Number(localStorage.getItem('daymark-sync-revision')) || null;
+      const res = await window.DaymarkCloud.writeV2(state, expected);
+      if (res?.revision != null) localStorage.setItem('daymark-sync-revision', String(res.revision));
+      localStorage.setItem('daymark-last-sync', res?.updatedAt || new Date().toISOString());
+      localStorage.removeItem('daymark-cloud-dirty');
+      setSyncState('synced');
+    } catch (e) {
+      if (e?.isConflict) {
+        setSyncState('conflict', 'Another device updated the cloud workspace.');
+        toast('Sync conflict detected. Open Settings → Private sync to resolve.');
+        try { const remote = await window.DaymarkCloud.readV2(); conflictDialog(remote); } catch {}
+      } else {
+        setSyncState('error', e?.message || 'Cloud sync failed.');
+        console.warn('Daymark cloud sync failed', e);
+        toast('Saved locally. Cloud sync failed; check Settings.');
+      }
+    }
+  }, 900);
 }
 function save(syncNative = true, syncCloud = true) {
+  state.schemaVersion = 2;
+  if (syncCloud) state.updatedAt = new Date().toISOString();
   const data = JSON.stringify(state);
   localStorage.setItem('daymark-data', data);
   if (syncNative) { try { window.DaymarkBridge?.saveWorkspace(data); } catch (e) { console.warn('Android widget sync failed', e); } }
@@ -1728,14 +1774,15 @@ function generalDialog() {
 }
 function syncDialog() {
   const d = $('#task-dialog');
-  const connected = window.DaymarkCloud?.hasPassword();
-  const lastSync = localStorage.getItem('daymark-last-sync');
+  const m = syncMeta();
+  const statusTxt = syncStatusLabel();
   d.innerHTML = `<div id="sync-dialog-wrap"><form id="sync-form"><div class="dialog-head"><h2>Private Sync</h2><button type="button" class="icon-button" data-close="task-dialog">${ic('close', 17)}</button></div>
   <div class="dialog-body">
     <p class="settings-copy">No account or sign-in screen. Use the long private sync password configured once in Supabase SQL Editor.</p>
     <div class="field"><label for="sync-password">Sync password</label><input id="sync-password" type="password" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="Enter your private sync password"></div>
-    <div class="settings-actions"><button class="primary-button">${connected ? 'Sync now' : 'Connect and sync'}</button><button class="soft-button" type="button" data-action="sync-disconnect">Disconnect</button><span class="greeting-chip">${connected ? 'Connected' : 'Local only'}</span></div>
-    <p class="settings-copy">${esc(lastSync ? `Last synced ${new Date(lastSync).toLocaleString()}` : 'When offline, changes remain saved on this device.')}</p>
+    <div class="settings-actions"><button class="primary-button">${window.DaymarkCloud?.hasPassword() ? 'Sync now' : 'Connect and sync'}</button><button class="soft-button" type="button" data-action="sync-retry">Retry</button><button class="soft-button" type="button" data-action="sync-disconnect">Disconnect</button><span class="greeting-chip">${esc(statusTxt)}</span></div>
+    <p class="settings-copy">${esc(m.lastSync ? `Last synced ${new Date(m.lastSync).toLocaleString()}` : 'When offline, changes remain saved on this device.')}${m.revision ? ` · rev ${m.revision}` : ''}</p>
+    ${m.lastError ? `<p class="settings-copy danger-text">${esc(m.lastError)}</p>` : ''}
   </div></form></div>`;
   if (!d.open) d.showModal();
 }
@@ -1772,8 +1819,9 @@ function settingsPage() {
           <button class="soft-button" data-action="cal-subscribe">${ic('link', 14)} Add calendar</button></div>
         <div class="settings-group"><div class="settings-title">Private sync</div><p class="settings-copy">No account or sign-in screen. Use the long private sync password configured once in Supabase SQL Editor.</p>
           <form id="sync-form"><div class="field"><label for="sync-password">Sync password</label><input id="sync-password" type="password" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="Enter your private sync password"></div>
-            <div class="settings-actions"><button class="primary-button">${connected ? 'Sync now' : 'Connect and sync'}</button><button class="soft-button" type="button" data-action="sync-disconnect">Disconnect</button><span class="greeting-chip">${connected ? 'Connected' : 'Local only'}</span></div></form>
-          <p class="settings-copy">${esc(lastSync ? `Last synced ${new Date(lastSync).toLocaleString()}` : 'When offline, changes remain saved on this device.')}</p></div>
+            <div class="settings-actions"><button class="primary-button">${connected ? 'Sync now' : 'Connect and sync'}</button><button class="soft-button" type="button" data-action="sync-retry">Retry</button><button class="soft-button" type="button" data-action="sync-disconnect">Disconnect</button><span class="greeting-chip">${esc(syncStatusLabel())}</span></div></form>
+          <p class="settings-copy">${esc(lastSync ? `Last synced ${new Date(lastSync).toLocaleString()}` : 'When offline, changes remain saved on this device.')}${syncMeta().revision ? ` · rev ${syncMeta().revision}` : ''}</p>
+          ${syncMeta().lastError ? `<p class="settings-copy danger-text">${esc(syncMeta().lastError)}</p>` : ''}</div>
         <div class="settings-group"><div class="settings-title">Your data</div><p class="settings-copy">Export a backup anytime. Sync uses an encrypted HTTPS connection.</p>
           <div class="settings-actions"><button class="soft-button" data-action="export">${ic('download', 14)} Export backup</button><button class="soft-button" data-action="import">Import backup</button><button class="soft-button" data-action="ics">Export calendar (.ics)</button><button class="soft-button" data-action="open-widgets">${ic('widgets', 14)} Widget studio</button><input type="file" id="import-file" accept="application/json" hidden></div></div>
         <div class="settings-group"><div class="settings-title">Reminders</div><p class="settings-copy">Allow notifications for task and focus reminders.</p>
@@ -2386,7 +2434,37 @@ document.addEventListener('click', (e) => {
     case 'save-timer-settings': state.focus.minutes = clamp(Number($('#focus-min')?.value) || 25, 5, 180); state.focus.shortBreak = clamp(Number($('#break-min')?.value) || 5, 1, 60); if (state.focus.mode !== 'Stopwatch') state.focus.seconds = state.focus.minutes * 60; save(); { const dlg = $('#task-dialog'); if (dlg?.open) dlg.close(); } render(); toast('Focus timer settings saved.'); return;
     case 'appearance': state.appearance = target.dataset.value; save(); render(); if ($('#appearance-dialog-wrap')) appearanceDialog(); return;
     case 'accent': state.accent = target.dataset.value; save(); render(); if ($('#appearance-dialog-wrap')) appearanceDialog(); return;
-    case 'sync-disconnect': window.DaymarkCloud.clearPassword(); render(); if ($('#sync-dialog-wrap')) syncDialog(); toast('Private sync disconnected on this device.'); return;
+    case 'sync-disconnect': window.DaymarkCloud.clearPassword(); localStorage.removeItem('daymark-sync-revision'); localStorage.removeItem('daymark-cloud-dirty'); setSyncState('local'); render(); if ($('#sync-dialog-wrap')) syncDialog(); toast('Private sync disconnected on this device.'); return;
+    case 'sync-retry': cloudStartup(true); return;
+    case 'conflict-keep-local': {
+      const dlg = $('#task-dialog'); if (dlg?.open) dlg.close();
+      (async () => {
+        try {
+          setSyncState('syncing');
+          const res = await window.DaymarkCloud.writeV2(state, null);
+          if (res?.revision != null) localStorage.setItem('daymark-sync-revision', String(res.revision));
+          localStorage.removeItem('daymark-cloud-dirty');
+          localStorage.setItem('daymark-last-sync', res?.updatedAt || new Date().toISOString());
+          setSyncState('synced'); render(); toast('Kept this device and updated cloud.');
+        } catch (err) { setSyncState('error', err.message); render(); toast('Cloud overwrite failed: ' + err.message); }
+      })();
+      return;
+    }
+    case 'conflict-use-cloud': {
+      const dlg = $('#task-dialog'); if (dlg?.open) dlg.close();
+      if (pendingRemoteConflict) {
+        state = migrate(pendingRemoteConflict.workspace);
+        if (pendingRemoteConflict.revision != null) localStorage.setItem('daymark-sync-revision', String(pendingRemoteConflict.revision));
+        localStorage.removeItem('daymark-cloud-dirty');
+        localStorage.setItem('daymark-last-sync', pendingRemoteConflict.updatedAt || new Date().toISOString());
+        pendingRemoteConflict = null;
+        setSyncState('synced');
+        save(true, false);
+        render();
+        toast('Loaded cloud workspace.');
+      }
+      return;
+    }
     case 'export': download(JSON.stringify(state, null, 2), 'daymark-backup.json', 'application/json'); toast('Backup downloaded.'); return;
     case 'import': $('#import-file').click(); return;
     case 'ics': exportICS(); toast('Calendar export downloaded.'); return;
@@ -2908,37 +2986,92 @@ async function addExternalCalendar(name, url) {
 }
 function subscription() { subscribeDialog(); }
 
+let pendingRemoteConflict = null;
+function conflictDialog(remote) {
+  pendingRemoteConflict = remote;
+  const d = $('#task-dialog');
+  const remoteTasks = Array.isArray(remote?.workspace?.tasks) ? remote.workspace.tasks.length : 0;
+  const remoteWhen = remote?.updatedAt ? new Date(remote.updatedAt).toLocaleString() : 'Unknown time';
+  d.innerHTML = `<div class="dialog-head"><h2>Sync Conflict</h2><button type="button" class="icon-button" data-close="task-dialog">${ic('close', 17)}</button></div>
+  <div class="dialog-body">
+    <p class="settings-copy">Both this device and the cloud workspace changed since your last sync. Choose which version to keep.</p>
+    <div class="focus-stat"><span>This device</span><strong>${state.tasks.length} tasks</strong></div>
+    <div class="focus-stat"><span>Cloud (${esc(remoteWhen)})</span><strong>${remoteTasks} tasks</strong></div>
+  </div>
+  <div class="dialog-foot">
+    <button type="button" class="soft-button" data-action="export">${ic('download', 14)} Backup first</button>
+    <button type="button" class="soft-button" data-action="conflict-use-cloud">Use cloud</button>
+    <button type="button" class="primary-button" data-action="conflict-keep-local">Keep this device</button>
+  </div>`;
+  if (!d.open) d.showModal();
+}
+
+async function applyCloudResult(remote, allowInteractive) {
+  const dirty = localStorage.getItem('daymark-cloud-dirty') === '1';
+  const localRev = Number(localStorage.getItem('daymark-sync-revision')) || null;
+  const remoteHasData = remote?.workspace && Array.isArray(remote.workspace.tasks);
+  const remoteChanged = remote?.revision != null && localRev != null && remote.revision !== localRev;
+
+  if (dirty && remoteHasData && (remoteChanged || localRev == null)) {
+    setSyncState('conflict', 'Both local and cloud have unsynced changes.');
+    if (allowInteractive) conflictDialog(remote);
+    else toast('Sync conflict detected. Open Settings → Private sync to resolve.');
+    render();
+    return;
+  }
+
+  if (dirty) {
+    const res = await window.DaymarkCloud.writeV2(state, localRev);
+    if (res?.revision != null) localStorage.setItem('daymark-sync-revision', String(res.revision));
+    localStorage.setItem('daymark-last-sync', res?.updatedAt || new Date().toISOString());
+  } else if (remoteHasData) {
+    state = migrate(remote.workspace);
+    if (remote.revision != null) localStorage.setItem('daymark-sync-revision', String(remote.revision));
+    localStorage.setItem('daymark-last-sync', remote.updatedAt || new Date().toISOString());
+    save(true, false);
+  } else {
+    const res = await window.DaymarkCloud.writeV2(state, remote?.revision ?? null);
+    if (res?.revision != null) localStorage.setItem('daymark-sync-revision', String(res.revision));
+    localStorage.setItem('daymark-last-sync', res?.updatedAt || new Date().toISOString());
+  }
+  localStorage.removeItem('daymark-cloud-dirty');
+  setSyncState('synced');
+  render();
+}
+
 async function cloudConnect() {
   const input = $('#sync-password');
   const password = input?.value || localStorage.getItem('daymark-sync-password') || '';
   if (password.length < 16) { toast('Use the private password you set in Supabase SQL.'); input?.focus(); return; }
   window.DaymarkCloud.savePassword(password);
+  setSyncState('syncing');
   try {
-    const dirty = localStorage.getItem('daymark-cloud-dirty') === '1';
-    const remote = dirty ? null : await window.DaymarkCloud.read();
-    if (dirty) await window.DaymarkCloud.write(state);
-    else if (remote && Array.isArray(remote.tasks)) state = migrate(remote);
-    else await window.DaymarkCloud.write(state);
-    localStorage.removeItem('daymark-cloud-dirty');
-    localStorage.setItem('daymark-data', JSON.stringify(state));
-    localStorage.setItem('daymark-last-sync', new Date().toISOString());
-    try { window.DaymarkBridge?.saveWorkspace(JSON.stringify(state)); } catch {}
-    render(); toast('Daymark synced.');
-  } catch (error) { toast('Sync could not connect: ' + error.message); }
+    const remote = await window.DaymarkCloud.readV2();
+    await applyCloudResult(remote, true);
+    if (syncMeta().status === 'synced') toast('Daymark synced.');
+  } catch (error) {
+    setSyncState('error', error.message);
+    render();
+    toast('Sync could not connect: ' + error.message);
+  }
 }
-async function cloudStartup() {
+async function cloudStartup(manual = false) {
   if (!window.DaymarkCloud?.hasPassword()) return;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) { setSyncState('offline'); if (manual) toast('You are offline.'); render(); return; }
+  setSyncState('syncing');
   try {
-    if (localStorage.getItem('daymark-cloud-dirty') === '1') await window.DaymarkCloud.write(state);
-    else {
-      const remote = await window.DaymarkCloud.read();
-      if (remote && Array.isArray(remote.tasks)) { state = migrate(remote); localStorage.setItem('daymark-data', JSON.stringify(state)); try { window.DaymarkBridge?.saveWorkspace(JSON.stringify(state)); } catch {} render(); }
-      else await window.DaymarkCloud.write(state);
-    }
-    localStorage.removeItem('daymark-cloud-dirty');
-    localStorage.setItem('daymark-last-sync', new Date().toISOString());
-  } catch (error) { console.warn('Cloud sync unavailable; using local data.', error); }
+    const remote = await window.DaymarkCloud.readV2();
+    await applyCloudResult(remote, manual);
+    if (manual && syncMeta().status === 'synced') toast('Daymark synced.');
+  } catch (error) {
+    setSyncState('error', error.message);
+    console.warn('Cloud sync unavailable; using local data.', error);
+    if (manual) toast('Sync failed: ' + error.message);
+    render();
+  }
 }
+window.addEventListener('online', () => { if (window.DaymarkCloud?.hasPassword() && localStorage.getItem('daymark-cloud-dirty') === '1') cloudStartup(false); else render(); });
+window.addEventListener('offline', () => { if (window.DaymarkCloud?.hasPassword()) setSyncState('offline'); render(); });
 
 /* Reminders, focus ticking, and ambient sound. */
 const remindersEnabled = () => localStorage.getItem('daymark-reminders') !== '0';

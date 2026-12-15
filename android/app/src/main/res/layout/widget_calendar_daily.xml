@@ -1,0 +1,40 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/calendar_daily_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:background="@drawable/widget_surface">
+    <TextView
+        android:id="@+id/calendar_daily_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingBottom="4dp"
+        android:text="Today's Schedule"
+        android:textColor="#F2F0F7"
+        android:textSize="16sp"
+        android:textStyle="bold"/>
+    <TextView
+        android:id="@+id/calendar_daily_date"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#A0A0B8"
+        android:textSize="12sp"
+        android:paddingBottom="8dp"/>
+    <ListView
+        android:id="@+id/calendar_daily_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="#24FFFFFF"
+        android:dividerHeight="1dp"
+        android:scrollbars="vertical"/>
+    <Button
+        android:id="@+id/calendar_daily_add"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:background="@drawable/widget_action"
+        android:text="+ Add event"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFF" />
+</LinearLayout>

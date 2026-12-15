@@ -6,6 +6,14 @@
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity>
         <activity android:name=".WidgetConfigActivity" android:exported="true" />
+        <activity android:name=".TaskCompletionWidgetConfigActivity" android:exported="true" />
+        <activity android:name=".CalendarDailyWidgetConfigActivity" android:exported="true" />
+        <activity android:name=".CalendarWeeklyWidgetConfigActivity" android:exported="true" />
+        <activity android:name=".CalendarMonthlyWidgetConfigActivity" android:exported="true" />
+        <activity android:name=".HabitsWeeklyWidgetConfigActivity" android:exported="true" />
+        <activity android:name=".HabitsHeatWidgetConfigActivity" android:exported="true" />
+        <activity android:name=".FocusDistWidgetConfigActivity" android:exported="true" />
+        <activity android:name=".CountdownWidgetConfigActivity" android:exported="true" />
         <receiver android:name=".ReminderReceiver" android:exported="false" />
         <receiver android:name=".DailyWidgetRefreshReceiver" android:exported="false" />
         <receiver android:name=".TasksWidgetProvider" android:exported="true">
@@ -20,6 +28,48 @@
         <receiver android:name=".HabitsWidgetProvider" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /><action android:name="app.daymark.TOGGLE_HABIT" /></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/habits_widget_info" /></receiver>
         <receiver android:name=".MatrixWidgetProvider" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/matrix_widget_info" /></receiver>
         <receiver android:name=".QuickAddWidgetProvider" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/quick_add_widget_info" /></receiver>
+
+        <!-- New widgets -->
+        <receiver android:name=".PlanningWidgets$TaskCompletionWidgetProvider" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /><action android:name="app.daymark.REFRESH_COMPLETION" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_task_completion_info" />
+        </receiver>
+        <receiver android:name=".PlanningWidgets$CalendarDailyWidgetProvider" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /><action android:name="app.daymark.REFRESH_CAL_DAILY" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_calendar_daily_info" />
+        </receiver>
+        <receiver android:name=".PlanningWidgets$CalendarWeeklyWidgetProvider" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /><action android:name="app.daymark.REFRESH_CAL_WEEKLY" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_calendar_weekly_info" />
+        </receiver>
+        <receiver android:name=".PlanningWidgets$CalendarMonthlyWidgetProvider" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /><action android:name="app.daymark.REFRESH_CAL_MONTHLY" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_calendar_monthly_info" />
+        </receiver>
+        <receiver android:name=".PlanningWidgets$HabitsWeeklyWidgetProvider" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /><action android:name="app.daymark.REFRESH_HABITS_WEEKLY" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_habits_weekly_info" />
+        </receiver>
+        <receiver android:name=".PlanningWidgets$HabitsHeatWidgetProvider" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /><action android:name="app.daymark.REFRESH_HABITS_HEAT" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_habits_heat_info" />
+        </receiver>
+        <receiver android:name=".PlanningWidgets$FocusDistWidgetProvider" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /><action android:name="app.daymark.REFRESH_FOCUS_DIST" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_focus_dist_info" />
+        </receiver>
+        <receiver android:name=".PlanningWidgets$CountdownWidgetProvider" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_countdown_info" />
+        </receiver>
+
         <service android:name=".TasksRemoteViewsService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false" />
+        <service android:name=".PlanningWidgets$CompletionRemoteViewsService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false" />
+        <service android:name=".PlanningWidgets$CalendarDailyRemoteViewsService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false" />
+        <service android:name=".PlanningWidgets$CalendarWeeklyRemoteViewsService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false" />
+        <service android:name=".PlanningWidgets$CalendarMonthlyRemoteViewsService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false" />
+        <service android:name=".PlanningWidgets$HabitsWeeklyRemoteViewsService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false" />
+        <service android:name=".PlanningWidgets$HabitsHeatRemoteViewsService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false" />
+        <service android:name=".PlanningWidgets$FocusDistRemoteViewsService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false" />
     </application>
 </manifest>
